@@ -77,3 +77,29 @@ def test_numbers_from_reference():
     bad = {k: (got[k], e["value"]) for k, e in exp.items()
            if not abs(got[k] - e["value"]) <= e["tol"]}
     assert not bad
+
+
+def test_align_stops_on_missing_patterns():
+    """Deposited rows are matched by exact pattern index; a pattern that the
+    deposit does not hold stops the run instead of taking a neighbour's row."""
+    ref = np.array([2, 5, 7, 9])
+    assert np.array_equal(au_sem.align(ref, np.array([5, 9])), [1, 3])
+    for bad in ([5, 6], [10], [0, 2]):
+        with pytest.raises(ValueError):
+            au_sem.align(ref, np.array(bad))
+
+
+def test_check_subset_marks_constructed_rows():
+    """Rows whose got and want share all inputs never print a plain 'ok'."""
+    rows, _ = au_sem._subset_table(
+        {"plan/delta": 0.05, "expl/random/mean": 2.4, "expl/coarse/mean": 56.0},
+        {"plan/delta": 0.05, "expl/random/mean": 2.4, "expl/coarse/mean": 56.0},
+        {"plan/delta": 0, "expl/random/mean": 0.05, "expl/coarse/mean": 0.05},
+        {"plan/delta": "loaded", "expl/random/mean": "same"})
+    st = {r["name"]: r["status"] for r in rows}
+    assert st["plan/delta"] == "loaded, not re-run"
+    assert st["expl/random/mean"].startswith("not a check")
+    assert st["expl/coarse/mean"] == "ok"
+    rows, _ = au_sem.check({"beam/random/001": 4.52}, figure="fig5")
+    assert next(r for r in rows if r["name"] == "beam/random/001")["status"].startswith(
+        "not a check")

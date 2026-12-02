@@ -59,7 +59,8 @@ SPEC = {
     "expl/coarse-k2/ge-half": ("fig5", "97", "run", 0.5, HALF),
     "expl/random-k2/mean": ("fig5", "4.9", "run", 0.05, HALF),
     "expl/random-k2/ge-half": ("fig5", "1.7", "run", 0.05, HALF),
-    **{f"beam/{m}/{z}": ("fig5", p, "joint" if m == "joint" else "run", 0.05, HALF)
+    **{f"beam/{m}/{z}": ("fig5", p, {"joint": "joint", "random": "fixed"}.get(m, "run"), 0.05,
+                         HALF)
        for m, vals in (("coarse", ("3.8", "6.9", "6.2")), ("random", ("4.5", "9.2", "6.1")),
                        ("map", ("4.2", "10.8", "8.0")), ("refined", ("3.3", "6.5", "6.2")),
                        ("joint", ("4.2", "7.2", "6.1")))
@@ -174,7 +175,8 @@ def main() -> None:
                  "held-out peaks per pattern",
         "inputs": {"run": "computed by the notebook",
                    "peaks": "depends only on the peak lists (deposited in the default path)",
-                   "joint": "joint refinement (step 3b); loaded unless re-run"},
+                   "joint": "joint refinement (step 3b); loaded unless re-run",
+                   "fixed": "fixed random draws (seed 0), no data: not a check"},
         "values": {k: {"value": v[k], "figure": fig, "paper": paper, "input": inp, "tol": tol,
                        "reason": why, **({"note": NOTES[k]} if k in NOTES else {})}
                    for k, (fig, paper, inp, tol, why) in SPEC.items()},

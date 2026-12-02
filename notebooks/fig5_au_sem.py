@@ -194,7 +194,7 @@ def _(au_sem, device, is_gpu, peaks, positions, time):
 
 
 @app.cell
-def _(acom, au_sem, calibration, device, is_gpu, np, peaks, run_joint_refinement, time):
+def _(acom, au_sem, calibration, device, is_gpu, peaks, run_joint_refinement, time):
     # Step 3b (optional): joint refinement. Off or on the CPU: the deposited result.
     _t0 = time.time()
     if is_gpu and run_joint_refinement:
@@ -202,7 +202,7 @@ def _(acom, au_sem, calibration, device, is_gpu, np, peaks, run_joint_refinement
         joint_ran = True
     else:
         _ref = au_sem.load_reference_joint()
-        _p = np.searchsorted(_ref["sel"], acom["sel"])
+        _p = au_sem.align(_ref["sel"], acom["sel"], "deposited joint refinement")
         joint = {"sel": acom["sel"], "quat": _ref["quat"][_p], "quat_joint": _ref["quat_joint"][_p]}
         joint_ran = False
     joint_timings = {"joint refinement" + ("" if joint_ran else " (loaded)"): time.time() - _t0}
@@ -224,12 +224,12 @@ def _(acom, au_sem, band, calibration, device, is_gpu, joint, peaks, time):
 
 
 @app.cell
-def _(acom, au_sem, calibration, expl, harm, mo, peaks, plan_parameters, plan_scores,
-      reader):
+def _(acom, au_sem, calibration, expl, harm, is_gpu, mo, peaks, plan_parameters,
+      plan_scores, reader):
     # Fig. 5. Panel F reads one raw frame (one range request).
     example = au_sem.example_pattern(peaks, calibration, acom, expl, reader=reader)
     fig = au_sem.figure5(peaks, calibration, acom, expl, harm, example, plan_scores,
-                         plan_parameters, au_sem.load_virtual())
+                         plan_parameters, au_sem.load_virtual(), search_ran=is_gpu)
     mo.vstack([mo.md("### Fig. 5"), mo.as_html(fig)])
     return example, fig
 

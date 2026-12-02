@@ -264,6 +264,22 @@ def load_reference_joint() -> dict:
     return _load_npz("orientations_pp")
 
 
+def align(ref_sel: np.ndarray, sel: np.ndarray, what: str = "deposited result") -> np.ndarray:
+    """Rows of ``ref_sel`` that hold the patterns ``sel``; raise if one is missing.
+
+    A deposited result covers the patterns of the paper run. A run on other
+    peaks (the raw switch) can index a pattern that the paper run did not;
+    then the deposited orientations do not fit, and this function stops.
+    """
+    p = np.searchsorted(ref_sel, sel)
+    p_ok = np.minimum(p, len(ref_sel) - 1)
+    hit = (p < len(ref_sel)) & (ref_sel[p_ok] == sel)
+    if not hit.all():
+        raise ValueError(f"{(~hit).sum()} of {len(sel)} patterns of this run are not in the "
+                         f"{what} (other peak lists); run the step instead of loading it")
+    return p
+
+
 def splice(peaks: dict, block: dict, positions: np.ndarray) -> dict:
     """``peaks`` with the patterns at ``positions`` replaced by those of ``block``.
 
@@ -1366,7 +1382,9 @@ _INPUT_NOTE = {
     "run": "this run",
     "peaks": "counts of the peak lists only",
     "joint": "joint refinement (step 3b)",
+    "fixed": "fixed random draws, no data",
 }
+SAME = "not a check: same inputs on both sides"
 
 
 def check(got: dict[str, float], *, figure: str, ran: tuple[str, ...] = ("run", "peaks", "joint"),
@@ -1376,6 +1394,8 @@ def check(got: dict[str, float], *, figure: str, ran: tuple[str, ...] = ("run", 
     (``"fig5"`` or ``"fig6"``).
 
     Status: ``ok`` / ``NOT OK`` for values this run computed.
+    ``not a check: fixed random draws``: the value needs no data (input
+    ``"fixed"``), so it equals the expected value by construction.
     ``ok (from deposited peaks)``: the value depends only on the peak lists,
     and the run used the deposited ones; with ``raw_rows``, the rows of that
     block were detected again. ``loaded, not re-run``: the input of the row
@@ -1394,6 +1414,8 @@ def check(got: dict[str, float], *, figure: str, ran: tuple[str, ...] = ("run", 
         r = by_name.get(k)
         if r is None:
             status = "not computed"
+        elif e["input"] == "fixed":
+            status = "not a check: fixed random draws" + ("" if r.ok else " (differs)")
         elif e["input"] not in ran:
             status = "loaded, not re-run" + ("" if r.ok else " (differs)")
         elif e["input"] == "peaks":
@@ -1418,8 +1440,8 @@ def check(got: dict[str, float], *, figure: str, ran: tuple[str, ...] = ("run", 
 
 
 def is_ok(status: str) -> bool:
-    return status.startswith("ok") or status.startswith("loaded, not re-run") and \
-        "differs" not in status
+    return status.startswith("ok") or (status.startswith(("loaded, not re-run", "not a check"))
+                                       and "differs" not in status)
 
 
 def _subset_table(got: dict, want: dict, tol: dict, statuses: dict) -> tuple[list[dict], str]:
@@ -1428,9 +1450,15 @@ def _subset_table(got: dict, want: dict, tol: dict, statuses: dict) -> tuple[lis
     rows = []
     for r in compare(got, {k: (want[k], tol[k]) for k in want if k in got}):
         st = statuses.get(r.name, "run")
-        status = ("ok" if r.ok else "NOT OK") if st == "run" else \
-            (("ok (from deposited peaks)" if r.ok else "NOT OK") if st == "peaks" else
-             "loaded, not re-run" + ("" if r.ok else " (differs)"))
+        if st == "run":
+            status = "ok" if r.ok else "NOT OK"
+        elif st == "peaks":
+            status = "ok (from deposited peaks)" if r.ok else "NOT OK"
+        elif st in ("same", "fixed"):
+            status = (SAME if st == "same" else "not a check: fixed random draws") + \
+                ("" if r.ok else " (differs)")
+        else:
+            status = "loaded, not re-run" + ("" if r.ok else " (differs)")
         rows.append({"name": r.name, "got": r.got, "want": r.want, "tol": r.tol, "status": status})
     lines = ["| quantity (subset) | got | deposited 0.6.0, same positions | tol | status |",
              "|---|---|---|---|---|"]
@@ -1467,9 +1495,10 @@ def check_subset5(state: dict, device: str = "cpu") -> tuple[list[dict], str]:
     exp = load_expected()["values"]
     acom, peaks, cal = state["acom"], state["peaks"], state["calibration"]
     ref, refj = load_reference(), load_reference_joint()
-    p = np.searchsorted(ref["sel"], acom["sel"])
+    p = align(ref["sel"], acom["sel"], "deposited step-3 result")
+    pj = align(refj["sel"], acom["sel"], "deposited joint refinement")
     racom = {**acom, "quat": ref["quat"][p], "quat_coarse": ref["quat_coarse"][p]}
-    rjoint = {"quat": refj["quat"][p], "quat_joint": refj["quat_joint"][p]}
+    rjoint = {"quat": refj["quat"][pj], "quat_joint": refj["quat_joint"][pj]}
     rexpl = explained_stats(peaks, cal, racom, device, joint=rjoint, tol=TOL)
     h = _load_npz("harm_orient")
     harm = state["harm"]
@@ -1499,6 +1528,13 @@ def check_subset5(state: dict, device: str = "cpu") -> tuple[list[dict], str]:
         statuses.update({k: "joint" for k in want if exp.get(k, {}).get("input") == "joint"})
     statuses.update({k: "run" for k in want if exp.get(k, {}).get("input") == "joint"
                      and state.get("joint") is not None})
+    # Rows whose got and want come from the same inputs by construction:
+    # the plan parameters when the search did not run (both sides read the
+    # deposited log), and the random rotations (same peaks, calibration,
+    # patterns and seeds on both sides).
+    if "plan_scores" not in acom:
+        statuses.update({k: "loaded" for k in want if k.startswith("plan/")})
+    statuses.update({k: "same" for k in want if k.startswith(("expl/random", "expl/random-k2"))})
     return _subset_table(got, want, tol, statuses)
 
 
@@ -1526,6 +1562,9 @@ def check_subset6(state: dict, device: str = "cpu") -> tuple[list[dict], str]:
     tol = {k: exp[k]["tol"] for k in want if k in exp}
     tol.update({k: SUBSET_AGREE_MRF_TOL if "mrf[" in k else 1.0 for k in extra})
     statuses = {k: exp[k]["input"] for k in want if k in exp}
+    # Random rotations on the positions that raw indexes (>= 4 half-A peaks):
+    # the same peaks and seeds on both sides.
+    statuses.update({k: "same" for k in ("split/held-out/random", "split/random-frac")})
     rows, md = _subset_table(got, want, tol, statuses)
     md += "\n\nSettings held fixed (no search on the CPU): " + ", ".join(
         f"`{k}` = {v:g}" for k, v in choice.items()) + "."
@@ -1629,7 +1668,8 @@ def example_pattern(peaks: dict, calibration: dict, acom: dict, expl: dict,
 
 
 def figure5(peaks: dict, calibration: dict, acom: dict, expl: dict, harm: dict,
-            example: dict, plan_scores: dict, plan_parameters: dict, virtual: dict):
+            example: dict, plan_scores: dict, plan_parameters: dict, virtual: dict, *,
+            search_ran: bool = True):
     """Fig. 5, with the layout of ``fig_au_gemini.py``.
 
     A, virtual BF; B, peaks per pattern; C, IPF map after harmonic averaging
@@ -1637,6 +1677,8 @@ def figure5(peaks: dict, calibration: dict, acom: dict, expl: dict, harm: dict,
     with the fcc shells; F, the example pattern; G, plan-parameter search;
     H, explained fraction per pattern of the coarse and refined matches and
     of random rotations. A subset run leaves positions outside it white.
+    ``search_ran=False``: G shows the deposited search, and says so inside
+    the panel.
     """
     import matplotlib.pyplot as plt
     from matplotlib.colors import LogNorm
@@ -1750,6 +1792,10 @@ def figure5(peaks: dict, calibration: dict, acom: dict, expl: dict, harm: dict,
     lo = min(min(ln.get_ydata()) for ln in g_ax.get_lines() if len(ln.get_ydata()) > 2)
     g_ax.set_ylim(lo - 0.02, 0.94 + 0.12 * (0.94 - lo) + 0.06)
     _inlabel(g_ax, "plan parameters\n(4 matches)", loc="upper right", letter="G")
+    if not search_ran:
+        g_ax.text(0.5, 0.42, "deposited search,\nnot run", transform=g_ax.transAxes,
+                  ha="center", va="center", fontsize=6, fontweight="bold", color="#b00020",
+                  bbox=_BOX, zorder=11)
 
     ex = expl["arrays"]
     for key, lab, col in (("coarse", "coarse match", "#2a78d6"), ("refined", "refined", "#e87ba4"),

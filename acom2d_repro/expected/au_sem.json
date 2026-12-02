@@ -8,7 +8,8 @@
  "inputs": {
   "run": "computed by the notebook",
   "peaks": "depends only on the peak lists (deposited in the default path)",
-  "joint": "joint refinement (step 3b); loaded unless re-run"
+  "joint": "joint refinement (step 3b); loaded unless re-run",
+  "fixed": "fixed random draws (seed 0), no data: not a check"
  },
  "values": {
   "peaks/frac-ge4": {
@@ -231,7 +232,7 @@
    "value": 4.52,
    "figure": "fig5",
    "paper": "4.5",
-   "input": "run",
+   "input": "fixed",
    "tol": 0.05,
    "reason": "half the last printed digit; the 0.6.0 GPU re-run repeated every value of the earlier run to the printed digits"
   },
@@ -239,7 +240,7 @@
    "value": 9.2005,
    "figure": "fig5",
    "paper": "9.2",
-   "input": "run",
+   "input": "fixed",
    "tol": 0.05,
    "reason": "half the last printed digit; the 0.6.0 GPU re-run repeated every value of the earlier run to the printed digits"
   },
@@ -247,7 +248,7 @@
    "value": 6.1425,
    "figure": "fig5",
    "paper": "6.1",
-   "input": "run",
+   "input": "fixed",
    "tol": 0.05,
    "reason": "half the last printed digit; the 0.6.0 GPU re-run repeated every value of the earlier run to the printed digits"
   },
