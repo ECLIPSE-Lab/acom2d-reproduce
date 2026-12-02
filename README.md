@@ -12,11 +12,15 @@ harmonic ACOM paper in molab notebooks.
 - `notebooks/fig6_au_sem_split.py`: Fig. 6 (harmonic averaging and the
   split-half test, section 3.5). It runs about 2 min on a GPU. Without a GPU,
   it runs a band of scan rows.
+- `notebooks/fig7_nialcrmo.py`: Fig. 7 (NiAl-Cr(Mo) composite, MAPED,
+  section 3.6). It runs about 3 min on a GPU. Without a GPU, it runs a band
+  of 12 scan rows.
 
 The Au raw scan is 8.15 GB. The raw switch of Figs. 5 and 6 reads only the
 frames of a block of scan rows, with HTTP range requests.
 
-Fig. 7 will follow.
+The NiAl-Cr(Mo) raw scans are not public. Fig. 7 starts from the deposited
+peak lists; `start_from = "raw"` stops with an error before any download.
 
 To run a notebook locally:
 
@@ -33,6 +37,8 @@ The package `acom2d_repro` has three helpers and one module per figure:
   holds the scatterem 0.6.0 values, the paper values and the tolerances.
 - `acom2d_repro.au_sem` holds the Figs. 5 and 6 pipeline and a range reader
   of the `raw_csr` files. `expected/au_sem.json` holds its values.
+- `acom2d_repro.nialcrmo` holds the Fig. 7 pipeline (ring calibration,
+  matching, misorientation). `expected/nialcrmo.json` holds its values.
 
 ## Install
 
