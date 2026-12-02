@@ -63,6 +63,26 @@ SPEC = {
     "bend-axis-agree-median": ("1.4", "run", 0.05, HALF),
 }
 
+# Rows whose 0.6.0 value, printed as in the paper, differs from the paper.
+# Causes from experiments/repin_060/REPORT.md of the paper repository (Task 4).
+_STALE = ("The paper's crop_stats.json (step 24, 2026-11-30) read the joint-refinement "
+          "result of the older e0ae51cc8 run (lr 5e-3, 200 steps), not the 5074d33a5 run "
+          "that the whole-scan numbers use.")
+NOTES = {
+    "crop/rep-median/scatterem_pp": _STALE + " On the paper's own 5074d33a5 result, step 24 "
+    "gives 0.87 deg; 0.6.0 gives 0.88 deg (last digit, GPU summation order of the joint "
+    "refinement). The claim keeps its direction (refined: 0.10 deg).",
+    "crop/expl/scatterem_pp/ef": _STALE + " On the paper's own 5074d33a5 result, step 24 "
+    "gives 57.5 %, the same as 0.6.0. The claim keeps its direction (refined: 66.5 %).",
+}
+
+
+def _printed(x: float, paper: str) -> str:
+    """``x`` with as many decimals as the printed paper value."""
+    p = paper.replace(",", "")
+    nd = len(p.split(".")[1]) if "." in p else 0
+    return f"{x:.{nd}f}"
+
 
 def values_060() -> dict[str, float]:
     cr = json.loads(fetch("sb2se3/reference/crop_stats.json").read_text())
@@ -110,6 +130,10 @@ def values_060() -> dict[str, float]:
 
 def main() -> None:
     v = values_060()
+    differ = {k for k, (paper, *_) in SPEC.items()
+              if _printed(v[k], paper) != paper.replace(",", "")}
+    if differ != set(NOTES):
+        raise SystemExit(f"rows that differ from the paper {sorted(differ)} != notes {sorted(NOTES)}")
     out = {
         "figure": "Fig. 4 (Sb2Se3), section 3.4 and abstract",
         "scatterem": "0.6.0",
@@ -117,12 +141,15 @@ def main() -> None:
                         "sb2se3/reference/crop_stats.json, bending.json, "
                         "sb2se3/peaks/ef_calibration.json, ef_peaks_summary.json)",
         "paper_source": "typst/generated/sb2se3.typ of the paper (printed values)",
+        "note": "a row with 'note' has a 0.6.0 value that differs from the printed paper "
+                "value; the note gives the cause",
         "units": "fractions in percent, angles in degrees, dk in 1/A per px",
         "inputs": {"run": "computed by the notebook from the peaks",
                    "other": "py4DSTEM / pyxem orientations loaded, scored by the notebook",
                    "refined": "Eq. (7) refinement (1 deg path); loaded unless re-run",
                    "joint": "joint refinement (Eq. (8)); loaded unless re-run"},
-        "values": {k: {"value": v[k], "paper": paper, "input": inp, "tol": tol, "reason": why}
+        "values": {k: {"value": v[k], "paper": paper, "input": inp, "tol": tol, "reason": why,
+                       **({"note": NOTES[k]} if k in NOTES else {})}
                    for k, (paper, inp, tol, why) in SPEC.items()},
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)

@@ -101,7 +101,7 @@ CROP_FULL = (slice(6 * STRIDE, 106 * STRIDE), slice(26 * STRIDE, 126 * STRIDE))
 PREC_METHODS = ("scatterem_coarse_z0p25", "scatterem_coarse", "py4dstem_matched",
                 "scatterem_mixture_plan", "pyxem", "scatterem_pp", "scatterem_pp_z0p25")
 
-SUBSET_ANGLE_TOL = 0.1  # deg, angle statistics of a subset run (see check_subset)
+SUBSET_ANGLE_TOL = 0.02  # deg, ef/noef angle statistics of a subset run (see check_subset)
 
 # Bending (step 8)
 JOIN_DEG = 2.0
@@ -1419,13 +1419,18 @@ def check(got: dict[str, float], *, ran: tuple[str, ...] = ("run", "other"),
             status = "ok" if r.ok else "NOT OK"
         rows.append({"name": k, "got": None if r is None else r.got, "want": e["value"],
                      "paper": e["paper"], "tol": e["tol"], "status": status,
-                     "input": _INPUT_NOTE[e["input"]]})
+                     "input": _INPUT_NOTE[e["input"]], "note": e.get("note")})
     lines = ["| quantity | got | 0.6.0 | paper | tol | status | input |",
              "|---|---|---|---|---|---|---|"]
     for r in rows:
         g = "-" if r["got"] is None else f"{r['got']:.6g}"
-        lines.append(f"| `{r['name']}` | {g} | {r['want']:.6g} | {r['paper']} | {r['tol']:.2g} "
+        paper = r["paper"] + (" (note)" if r["note"] else "")
+        lines.append(f"| `{r['name']}` | {g} | {r['want']:.6g} | {paper} | {r['tol']:.2g} "
                      f"| {r['status']} | {r['input']} |")
+    notes = [(k, e["note"]) for k, e in exp.items() if "note" in e]
+    if notes:
+        lines += ["", "Rows whose 0.6.0 value differs from the printed paper value:", ""]
+        lines += [f"- `{k}`: {n}" for k, n in notes]
     return rows, "\n".join(lines)
 
 
@@ -1439,8 +1444,8 @@ def check_subset(scans: dict, got: dict[str, float], subset, *, device: str = "c
     this table. One more row gives the fraction of subset positions whose
     slot-0 match is within 0.05 deg of the deposited one (want 100 %, at
     least 99 %). The tolerances are those of ``expected/sb2se3.json``,
-    except for ef/noef angle statistics: ``SUBSET_ANGLE_TOL`` (0.1 deg, twice
-    the 0.05 deg agreement bound of one match).
+    except for ef/noef angle statistics of this run: ``SUBSET_ANGLE_TOL``
+    (0.02 deg, about 3x the largest change seen on the default subset).
     """
     from .check import compare
 
@@ -1464,10 +1469,13 @@ def check_subset(scans: dict, got: dict[str, float], subset, *, device: str = "c
     got = {**got, key: 100 * float((agree < 0.05).mean())}
     want[key] = 100.0
     tol = {k: exp[k]["tol"] for k in want if k in exp}
-    # A subset matched on its own can differ from the whole-scan matches in a
-    # few positions (batch-dependent float order). An ef/noef angle statistic
-    # (median, percentile) moves by at most twice the largest change of one
-    # match; with the 0.05 deg of the agreement row, that is 0.1 deg.
+    # A subset matched on its own (CPU, other batches) does not repeat the
+    # deposited whole-scan GPU matches bit for bit: on crop grid rows 50-51,
+    # 30-33 % of the slot-0 matches differ by 0.005-0.065 deg. The ef/noef
+    # angle statistics of the subset then move a little: the largest change
+    # seen was 0.0057 deg (median of crop/rep-median, 200 positions).
+    # SUBSET_ANGLE_TOL (0.02 deg) is about 3x that. It is an observed bound,
+    # not a proven one.
     for k in tol:
         if k.startswith(("crop/rep-median/", "crop/prec/")) and exp[k]["input"] != "other":
             tol[k] = max(tol[k], SUBSET_ANGLE_TOL)

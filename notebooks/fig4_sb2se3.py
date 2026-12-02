@@ -174,52 +174,50 @@ def _(device, download_bytes, is_gpu, sb2se3, start_from, subset, time):
 
 
 @app.cell
-def _(
-    device,
-    run_joint_refinement,
-    run_single_refinement,
-    sb2se3,
-    scans,
-    time,
-    timings,
-):
+def _(device, run_joint_refinement, run_single_refinement, sb2se3, scans, time):
     # Optional: the refinements (GPU only; hours). Off: load the deposited 0.6.0 results.
+    # This cell returns new objects and changes nothing that other cells own.
     ran = ["run", "other"]
+    references, refined, refine_timings = {}, {}, {}
     for _s in sb2se3.SCANS:
         _d = scans[_s]
         _names = list(sb2se3.LOADED)
+        refined[_s] = {}
         if run_single_refinement or run_joint_refinement:
             _t0 = time.time()
             _coarse = sb2se3.run_acom(_d["peaks"], _d["calibration"], device,
                                       grid_deg=sb2se3.ZONE_STEP_REFINE, scan=_s,
                                       refine=run_single_refinement)
-            timings[f"{_s}: match 1 deg" + (" + Eq. (7)" if run_single_refinement else "")] = (
-                time.time() - _t0)
+            refine_timings[f"{_s}: match 1 deg"
+                           + (" + Eq. (7)" if run_single_refinement else "")] = time.time() - _t0
             if run_single_refinement:
-                _d["acom"]["refined"] = _coarse
+                refined[_s]["refined"] = _coarse
                 _names.remove("scatterem_refined")
             if run_joint_refinement:
                 _t0 = time.time()
-                _d["acom"]["joint"] = sb2se3.run_joint(_d["peaks"], _d["calibration"], _coarse,
-                                                       device, scan=_s)
-                timings[f"{_s}: joint refinement"] = time.time() - _t0
+                refined[_s]["joint"] = sb2se3.run_joint(_d["peaks"], _d["calibration"], _coarse,
+                                                        device, scan=_s)
+                refine_timings[f"{_s}: joint refinement"] = time.time() - _t0
                 _names.remove("scatterem_pp")
-        _d["reference"] = sb2se3.load_reference(_s, _names)
+        references[_s] = sb2se3.load_reference(_s, _names)
     if run_single_refinement:
         ran.append("refined")
     if run_joint_refinement:
         ran.append("joint")
-    return (ran,)
+    return ran, references, refine_timings, refined
 
 
 @app.cell
-def _(device, is_gpu, sb2se3, scans, time, timings):
+def _(device, is_gpu, references, refined, sb2se3, scans, time):
     # Steps 6-9, 24: one yardstick, repeatability on the crop, bending.
+    # `analysed` holds new per-scan dicts; `scans` stays as the run cell made it.
     _t0 = time.time()
-    ef, noef = sb2se3.analyse(scans, device, whole_scan=is_gpu)
+    analysed = {_s: {**scans[_s], "acom": {**scans[_s]["acom"], **refined[_s]},
+                     "reference": references[_s]} for _s in sb2se3.SCANS}
+    ef, noef = sb2se3.analyse(analysed, device, whole_scan=is_gpu)
     got = sb2se3.numbers(ef, noef)
-    timings["analysis (both scans)"] = time.time() - _t0
-    return ef, got, noef
+    analysis_timings = {"analysis (both scans)": time.time() - _t0}
+    return analysed, analysis_timings, ef, got, noef
 
 
 @app.cell
@@ -246,7 +244,7 @@ def _(mo):
 
 
 @app.cell
-def _(got, is_gpu, mo, np, ran, sb2se3, scans, subset):
+def _(analysed, got, is_gpu, mo, ran, sb2se3, subset):
     # Check table.
     if is_gpu:
         _rows, _md = sb2se3.check(got, ran=tuple(ran))
@@ -254,14 +252,13 @@ def _(got, is_gpu, mo, np, ran, sb2se3, scans, subset):
         _head = ("All computed rows are ok." if not _bad else
                  f"**{len(_bad)} rows are not ok:** " + ", ".join(_bad))
     else:
-        _rows, _md = sb2se3.check_subset(scans, got, subset)
+        _rows, _md = sb2se3.check_subset(analysed, got, subset)
         _bad = [r["name"] for r in _rows if r["status"] not in ("ok", "loaded, not re-run")]
         _head = ("CPU subset: the table compares the block with the deposited 0.6.0 "
                  "orientations of the same block, scored by this notebook. " +
                  ("All rows are ok." if not _bad else
                   f"**Rows not ok ({len(_bad)}):** " + ", ".join(_bad)))
     check_rows = _rows
-    _ = np
     mo.md("### Check of the numbers\n\n" + _head + "\n\n"
           "`got`: this run. `0.6.0`: the deposited scatterem 0.6.0 re-run. "
           "`paper`: the value printed in the paper. `loaded, not re-run`: the "
@@ -271,9 +268,10 @@ def _(got, is_gpu, mo, np, ran, sb2se3, scans, subset):
 
 
 @app.cell(hide_code=True)
-def _(mo, subset_text, timings):
-    _lines = "\n".join(f"| {k} | {v / 60:.1f} |" for k, v in timings.items())
-    _total = sum(timings.values()) / 60
+def _(analysis_timings, mo, refine_timings, subset_text, timings):
+    _all = {**timings, **refine_timings, **analysis_timings}
+    _lines = "\n".join(f"| {k} | {v / 60:.1f} |" for k, v in _all.items())
+    _total = sum(_all.values()) / 60
     mo.md(f"### Run times\n\nPositions: {subset_text}.\n\n| step | min |\n|---|---|\n"
           f"{_lines}\n| **total** | **{_total:.1f}** |")
     return
