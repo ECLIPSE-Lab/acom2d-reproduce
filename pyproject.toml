@@ -17,3 +17,6 @@ test = ["pytest"]
 
 [tool.setuptools]
 packages = ["acom2d_repro"]
+
+[tool.setuptools.package-data]
+acom2d_repro = ["expected/*.json"]

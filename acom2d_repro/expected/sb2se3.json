@@ -1,0 +1,260 @@
+{
+ "figure": "Fig. 4 (Sb2Se3), section 3.4 and abstract",
+ "scatterem": "0.6.0",
+ "value_source": "deposited 0.6.0 re-run (HF philipp-pelz/acom2d-paper v1.0, sb2se3/reference/crop_stats.json, bending.json, sb2se3/peaks/ef_calibration.json, ef_peaks_summary.json)",
+ "paper_source": "typst/generated/sb2se3.typ of the paper (printed values)",
+ "units": "fractions in percent, angles in degrees, dk in 1/A per px",
+ "inputs": {
+  "run": "computed by the notebook from the peaks",
+  "other": "py4DSTEM / pyxem orientations loaded, scored by the notebook",
+  "refined": "Eq. (7) refinement (1 deg path); loaded unless re-run",
+  "joint": "joint refinement (Eq. (8)); loaded unless re-run"
+ },
+ "values": {
+  "crop/n-positions": {
+   "value": 10000.0,
+   "paper": "10,000",
+   "input": "run",
+   "tol": 0,
+   "reason": "same peaks, same orientations: deterministic"
+  },
+  "peaks-median/ef": {
+   "value": 47.0,
+   "paper": "47",
+   "input": "run",
+   "tol": 0,
+   "reason": "same peaks, same orientations: deterministic"
+  },
+  "dk/ef": {
+   "value": 0.01698231407850747,
+   "paper": "0.016982",
+   "input": "run",
+   "tol": 5e-07,
+   "reason": "half the last printed digit: GPU float order in the step-2 matches (bit-identical here)"
+  },
+  "ell/ef": {
+   "value": 0.6550853261197251,
+   "paper": "0.66",
+   "input": "run",
+   "tol": 0.005,
+   "reason": "half the last printed digit: GPU float order in the step-2 matches (bit-identical here)"
+  },
+  "dk-rel-unc/ef": {
+   "value": 0.0030664068192139847,
+   "paper": "0.003",
+   "input": "run",
+   "tol": 0.0005,
+   "reason": "half the last printed digit: GPU float order in the step-2 matches (bit-identical here)"
+  },
+  "shells-n/grid-0.01": {
+   "value": 131.0,
+   "paper": "131",
+   "input": "run",
+   "tol": 0,
+   "reason": "same peaks, same orientations: deterministic"
+  },
+  "crop/expl/scatterem_coarse_z0p25/ef": {
+   "value": 66.33504965749863,
+   "paper": "66.3",
+   "input": "run",
+   "tol": 0.05,
+   "reason": "half the last printed digit: GPU float order in the matching moves a few matches"
+  },
+  "crop/expl/scatterem_coarse_z0p25/noef": {
+   "value": 61.84650180445357,
+   "paper": "61.8",
+   "input": "run",
+   "tol": 0.05,
+   "reason": "half the last printed digit: GPU float order in the matching moves a few matches"
+  },
+  "crop/expl/py4dstem_matched/ef": {
+   "value": 59.15053714955425,
+   "paper": "59.2",
+   "input": "other",
+   "tol": 1e-06,
+   "reason": "same peaks, same orientations: deterministic"
+  },
+  "crop/expl/pyxem/ef": {
+   "value": 28.577578374739577,
+   "paper": "28.6",
+   "input": "other",
+   "tol": 1e-06,
+   "reason": "same peaks, same orientations: deterministic"
+  },
+  "crop/rep-1deg/scatterem_coarse_z0p25": {
+   "value": 95.45,
+   "paper": "95",
+   "input": "run",
+   "tol": 0.5,
+   "reason": "half the last printed digit: GPU float order in the matching moves a few matches"
+  },
+  "crop/rep-median/scatterem_coarse_z0p25": {
+   "value": 0.05738705396652222,
+   "paper": "0.06",
+   "input": "run",
+   "tol": 0.005,
+   "reason": "half the last printed digit: GPU float order in the matching moves a few matches"
+  },
+  "crop/rep-1deg/py4dstem_matched": {
+   "value": 74.8,
+   "paper": "75",
+   "input": "other",
+   "tol": 1e-06,
+   "reason": "same peaks, same orientations: deterministic"
+  },
+  "crop/rep-median/py4dstem_matched": {
+   "value": 0.05716867744922638,
+   "paper": "0.06",
+   "input": "other",
+   "tol": 1e-06,
+   "reason": "same peaks, same orientations: deterministic"
+  },
+  "crop/rep-1deg/pyxem": {
+   "value": 52.43,
+   "paper": "52",
+   "input": "other",
+   "tol": 1e-06,
+   "reason": "same peaks, same orientations: deterministic"
+  },
+  "crop/prec/scatterem_coarse_z0p25/in_plane/median": {
+   "value": 0.028440585513365237,
+   "paper": "0.03",
+   "input": "run",
+   "tol": 0.005,
+   "reason": "half the last printed digit: GPU float order in the matching moves a few matches"
+  },
+  "crop/prec/scatterem_coarse_z0p25/in_plane/p75": {
+   "value": 0.05339705724455562,
+   "paper": "0.05",
+   "input": "run",
+   "tol": 0.005,
+   "reason": "half the last printed digit: GPU float order in the matching moves a few matches"
+  },
+  "crop/prec/scatterem_coarse_z0p25/tilt/p75": {
+   "value": 0.35287350117774285,
+   "paper": "0.35",
+   "input": "run",
+   "tol": 0.005,
+   "reason": "half the last printed digit: GPU float order in the matching moves a few matches"
+  },
+  "crop/rep-median/scatterem_refined": {
+   "value": 0.10002869367599487,
+   "paper": "0.10",
+   "input": "refined",
+   "tol": 0.005,
+   "reason": "half the last printed digit: GPU float order in the matching moves a few matches"
+  },
+  "crop/rep-median/scatterem_pp": {
+   "value": 0.8794662952423096,
+   "paper": "1.33",
+   "input": "joint",
+   "tol": 0.005,
+   "reason": "half the last printed digit: GPU float order in the matching moves a few matches"
+  },
+  "crop/expl/scatterem_pp/ef": {
+   "value": 57.48963255988227,
+   "paper": "56.4",
+   "input": "joint",
+   "tol": 0.05,
+   "reason": "half the last printed digit: GPU float order in the matching moves a few matches"
+  },
+  "beam-near-a-grains": {
+   "value": 42.0,
+   "paper": "42",
+   "input": "run",
+   "tol": 1,
+   "reason": "grain segmentation of the own 0.25 deg map: a few changed matches can merge or split one grain"
+  },
+  "bend-grains-total": {
+   "value": 44.0,
+   "paper": "44",
+   "input": "run",
+   "tol": 1,
+   "reason": "grain segmentation of the own 0.25 deg map: a few changed matches can merge or split one grain"
+  },
+  "bend-n-grains": {
+   "value": 44.0,
+   "paper": "44",
+   "input": "run",
+   "tol": 1,
+   "reason": "grain segmentation of the own 0.25 deg map: a few changed matches can merge or split one grain"
+  },
+  "bend-frac-in-grains": {
+   "value": 76.73828125,
+   "paper": "77",
+   "input": "run",
+   "tol": 0.5,
+   "reason": "half the last printed digit: GPU float order in the matching moves a few matches"
+  },
+  "bend-grod-median": {
+   "value": 2.1167669374427813,
+   "paper": "2.1",
+   "input": "run",
+   "tol": 0.05,
+   "reason": "half the last printed digit: GPU float order in the matching moves a few matches"
+  },
+  "bend-grod-p90": {
+   "value": 5.897793403395117,
+   "paper": "5.9",
+   "input": "run",
+   "tol": 0.05,
+   "reason": "half the last printed digit: GPU float order in the matching moves a few matches"
+  },
+  "bend-conc": {
+   "value": 0.7390351340404664,
+   "paper": "0.74",
+   "input": "run",
+   "tol": 0.005,
+   "reason": "half the last printed digit: GPU float order in the matching moves a few matches"
+  },
+  "bend-conc-random": {
+   "value": 0.3368955295938759,
+   "paper": "0.34",
+   "input": "run",
+   "tol": 0.005,
+   "reason": "half the last printed digit: GPU float order in the matching moves a few matches"
+  },
+  "bend-elev": {
+   "value": 2.171624384991318,
+   "paper": "2.2",
+   "input": "run",
+   "tol": 0.05,
+   "reason": "half the last printed digit: GPU float order in the matching moves a few matches"
+  },
+  "bend-axis-c-grains": {
+   "value": 32.0,
+   "paper": "32",
+   "input": "run",
+   "tol": 1,
+   "reason": "grain segmentation of the own 0.25 deg map: a few changed matches can merge or split one grain"
+  },
+  "bend-axis-b-grains": {
+   "value": 12.0,
+   "paper": "12",
+   "input": "run",
+   "tol": 1,
+   "reason": "grain segmentation of the own 0.25 deg map: a few changed matches can merge or split one grain"
+  },
+  "bend-axis-agree-10": {
+   "value": 93.02325581395348,
+   "paper": "93",
+   "input": "run",
+   "tol": 0.5,
+   "reason": "half the last printed digit: GPU float order in the matching moves a few matches"
+  },
+  "bend-pairs": {
+   "value": 43.0,
+   "paper": "43",
+   "input": "run",
+   "tol": 1,
+   "reason": "grain segmentation of the own 0.25 deg map: a few changed matches can merge or split one grain"
+  },
+  "bend-axis-agree-median": {
+   "value": 1.4363347935808455,
+   "paper": "1.4",
+   "input": "run",
+   "tol": 0.05,
+   "reason": "half the last printed digit: GPU float order in the matching moves a few matches"
+  }
+ }
+}

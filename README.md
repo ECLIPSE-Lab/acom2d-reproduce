@@ -3,13 +3,26 @@
 This repository holds the minimal code to reproduce the figures of the
 harmonic ACOM paper in molab notebooks.
 
-The notebooks for Figs. 4-7 will follow.
+## Notebooks
 
-The package `acom2d_repro` has three helpers:
+- `notebooks/fig4_sb2se3.py`: Fig. 4 (Sb2Se3, section 3.4). It runs about
+  35 min on a GPU. Without a GPU, it runs a small block of the crop.
+
+Figs. 5-7 will follow.
+
+To run a notebook locally:
+
+1. Install the package and marimo: `pip install . marimo`.
+2. Run `marimo edit notebooks/fig4_sb2se3.py`, or
+   `marimo export html notebooks/fig4_sb2se3.py -o fig4.html`.
+
+The package `acom2d_repro` has three helpers and one module per figure:
 
 - `fetch(path)` downloads one data file and checks its sha256.
 - `pick()` selects a GPU if one exists, and the CPU if not.
 - `compare(got, want)` and `table(rows)` compare your numbers with the paper.
+- `acom2d_repro.sb2se3` holds the Fig. 4 pipeline. `expected/sb2se3.json`
+  holds the scatterem 0.6.0 values, the paper values and the tolerances.
 
 ## Install
 
