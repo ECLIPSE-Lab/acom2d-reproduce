@@ -7,8 +7,16 @@ harmonic ACOM paper in molab notebooks.
 
 - `notebooks/fig4_sb2se3.py`: Fig. 4 (Sb2Se3, section 3.4). It runs about
   35 min on a GPU. Without a GPU, it runs a small block of the crop.
+- `notebooks/fig5_au_sem.py`: Fig. 5 (Au film in the SEM, section 3.5). It
+  runs about 5 min on a GPU. Without a GPU, it runs a band of scan rows.
+- `notebooks/fig6_au_sem_split.py`: Fig. 6 (harmonic averaging and the
+  split-half test, section 3.5). It runs about 2 min on a GPU. Without a GPU,
+  it runs a band of scan rows.
 
-Figs. 5-7 will follow.
+The Au raw scan is 8.15 GB. The raw switch of Figs. 5 and 6 reads only the
+frames of a block of scan rows, with HTTP range requests.
+
+Fig. 7 will follow.
 
 To run a notebook locally:
 
@@ -23,6 +31,8 @@ The package `acom2d_repro` has three helpers and one module per figure:
 - `compare(got, want)` and `table(rows)` compare your numbers with the paper.
 - `acom2d_repro.sb2se3` holds the Fig. 4 pipeline. `expected/sb2se3.json`
   holds the scatterem 0.6.0 values, the paper values and the tolerances.
+- `acom2d_repro.au_sem` holds the Figs. 5 and 6 pipeline and a range reader
+  of the `raw_csr` files. `expected/au_sem.json` holds its values.
 
 ## Install
 

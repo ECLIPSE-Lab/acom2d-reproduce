@@ -1,0 +1,463 @@
+{
+ "figure": "Figs. 5 and 6 (Au in the SEM), section 3.5 and Table S5",
+ "scatterem": "0.6.0",
+ "value_source": "0.6.0 re-run of the paper repository (experiments/repin_060, /mnt/data/raw/au_gemini_tpx3_060); calibration, plan search and peak summary from the deposit (HF philipp-pelz/acom2d-paper v1.0, au_sem/peaks, au_sem/reference)",
+ "paper_source": "typst/paper.typ section 3.5 and typst/supplement.typ Table S5 (printed values; '-' = not printed)",
+ "note": "a row with 'note' has a 0.6.0 value that differs from the printed paper value; the note gives the cause. No Au row differs.",
+ "units": "fractions in percent (split/random-frac: a fraction), dk in 1/A per px, held-out peaks per pattern",
+ "inputs": {
+  "run": "computed by the notebook",
+  "peaks": "depends only on the peak lists (deposited in the default path)",
+  "joint": "joint refinement (step 3b); loaded unless re-run"
+ },
+ "values": {
+  "peaks/frac-ge4": {
+   "value": 86.9425,
+   "figure": "fig5",
+   "paper": "87",
+   "input": "peaks",
+   "tol": 0,
+   "reason": "counts on the deposited peaks: deterministic"
+  },
+  "acom/n-patterns": {
+   "value": 124745.0,
+   "figure": "fig5",
+   "paper": "124,745",
+   "input": "peaks",
+   "tol": 0,
+   "reason": "counts on the deposited peaks: deterministic"
+  },
+  "cal/dk": {
+   "value": 0.0038761994294477164,
+   "figure": "fig5",
+   "paper": "0.003876",
+   "input": "run",
+   "tol": 5e-07,
+   "reason": "half the last printed digit of dk"
+  },
+  "cal/max-ring-residual": {
+   "value": 0.4410573469349921,
+   "figure": "fig5",
+   "paper": "within 0.5",
+   "input": "run",
+   "tol": 0.005,
+   "reason": "half the last printed digit; the 0.6.0 GPU re-run repeated every value of the earlier run to the printed digits"
+  },
+  "plan/delta": {
+   "value": 0.05,
+   "figure": "fig5",
+   "paper": "0.05",
+   "input": "run",
+   "tol": 0,
+   "reason": "a choice on a grid: exact"
+  },
+  "plan/sigma_s": {
+   "value": 0.12,
+   "figure": "fig5",
+   "paper": "0.12",
+   "input": "run",
+   "tol": 0,
+   "reason": "a choice on a grid: exact"
+  },
+  "plan/omega": {
+   "value": 0.75,
+   "figure": "fig5",
+   "paper": "0.75",
+   "input": "run",
+   "tol": 0,
+   "reason": "a choice on a grid: exact"
+  },
+  "plan/explained": {
+   "value": 93.93433255681069,
+   "figure": "fig5",
+   "paper": "93.9",
+   "input": "run",
+   "tol": 0.05,
+   "reason": "half the last printed digit; the 0.6.0 GPU re-run repeated every value of the earlier run to the printed digits"
+  },
+  "plan/explained-default": {
+   "value": 89.8246230934904,
+   "figure": "fig5",
+   "paper": "89.8",
+   "input": "run",
+   "tol": 0.05,
+   "reason": "half the last printed digit; the 0.6.0 GPU re-run repeated every value of the earlier run to the printed digits"
+  },
+  "expl/coarse/median": {
+   "value": 54.54545454545454,
+   "figure": "fig5",
+   "paper": "55",
+   "input": "run",
+   "tol": 0.5,
+   "reason": "half the last printed digit; the 0.6.0 GPU re-run repeated every value of the earlier run to the printed digits"
+  },
+  "expl/coarse/mean": {
+   "value": 56.57377468139059,
+   "figure": "fig5",
+   "paper": "-",
+   "input": "run",
+   "tol": 0.05,
+   "reason": "half the last printed digit; the 0.6.0 GPU re-run repeated every value of the earlier run to the printed digits"
+  },
+  "expl/coarse/ge-half": {
+   "value": 65.38057637580664,
+   "figure": "fig5",
+   "paper": "65",
+   "input": "run",
+   "tol": 0.5,
+   "reason": "half the last printed digit; the 0.6.0 GPU re-run repeated every value of the earlier run to the printed digits"
+  },
+  "expl/refined/median": {
+   "value": 50.0,
+   "figure": "fig5",
+   "paper": "50",
+   "input": "run",
+   "tol": 0.5,
+   "reason": "half the last printed digit; the 0.6.0 GPU re-run repeated every value of the earlier run to the printed digits"
+  },
+  "expl/refined/mean": {
+   "value": 55.688904896328616,
+   "figure": "fig5",
+   "paper": "-",
+   "input": "run",
+   "tol": 0.05,
+   "reason": "half the last printed digit; the 0.6.0 GPU re-run repeated every value of the earlier run to the printed digits"
+  },
+  "expl/refined/ge-half": {
+   "value": 63.629003166459576,
+   "figure": "fig5",
+   "paper": "64",
+   "input": "run",
+   "tol": 0.5,
+   "reason": "half the last printed digit; the 0.6.0 GPU re-run repeated every value of the earlier run to the printed digits"
+  },
+  "expl/joint/median": {
+   "value": 50.0,
+   "figure": "fig5",
+   "paper": "50",
+   "input": "joint",
+   "tol": 0.5,
+   "reason": "half the last printed digit; the 0.6.0 GPU re-run repeated every value of the earlier run to the printed digits"
+  },
+  "expl/joint/mean": {
+   "value": 54.119291127712934,
+   "figure": "fig5",
+   "paper": "-",
+   "input": "joint",
+   "tol": 0.05,
+   "reason": "half the last printed digit; the 0.6.0 GPU re-run repeated every value of the earlier run to the printed digits"
+  },
+  "expl/joint/ge-half": {
+   "value": 61.23852659425227,
+   "figure": "fig5",
+   "paper": "61",
+   "input": "joint",
+   "tol": 0.5,
+   "reason": "half the last printed digit; the 0.6.0 GPU re-run repeated every value of the earlier run to the printed digits"
+  },
+  "expl/random/mean": {
+   "value": 2.4239906243580625,
+   "figure": "fig5",
+   "paper": "2.4",
+   "input": "run",
+   "tol": 0.05,
+   "reason": "half the last printed digit; the 0.6.0 GPU re-run repeated every value of the earlier run to the printed digits"
+  },
+  "expl/random/ge-half": {
+   "value": 0.7102489077718546,
+   "figure": "fig5",
+   "paper": "0.7",
+   "input": "run",
+   "tol": 0.05,
+   "reason": "half the last printed digit; the 0.6.0 GPU re-run repeated every value of the earlier run to the printed digits"
+  },
+  "expl/coarse-k2/median": {
+   "value": 83.33333333333334,
+   "figure": "fig5",
+   "paper": "83",
+   "input": "run",
+   "tol": 0.5,
+   "reason": "half the last printed digit; the 0.6.0 GPU re-run repeated every value of the earlier run to the printed digits"
+  },
+  "expl/coarse-k2/ge-half": {
+   "value": 97.30410036474407,
+   "figure": "fig5",
+   "paper": "97",
+   "input": "run",
+   "tol": 0.5,
+   "reason": "half the last printed digit; the 0.6.0 GPU re-run repeated every value of the earlier run to the printed digits"
+  },
+  "expl/random-k2/mean": {
+   "value": 4.881203974408454,
+   "figure": "fig5",
+   "paper": "4.9",
+   "input": "run",
+   "tol": 0.05,
+   "reason": "half the last printed digit; the 0.6.0 GPU re-run repeated every value of the earlier run to the printed digits"
+  },
+  "expl/random-k2/ge-half": {
+   "value": 1.7002685478375887,
+   "figure": "fig5",
+   "paper": "1.7",
+   "input": "run",
+   "tol": 0.05,
+   "reason": "half the last printed digit; the 0.6.0 GPU re-run repeated every value of the earlier run to the printed digits"
+  },
+  "beam/coarse/001": {
+   "value": 3.7813138803158446,
+   "figure": "fig5",
+   "paper": "3.8",
+   "input": "run",
+   "tol": 0.05,
+   "reason": "half the last printed digit; the 0.6.0 GPU re-run repeated every value of the earlier run to the printed digits"
+  },
+  "beam/coarse/101": {
+   "value": 6.935748927812738,
+   "figure": "fig5",
+   "paper": "6.9",
+   "input": "run",
+   "tol": 0.05,
+   "reason": "half the last printed digit; the 0.6.0 GPU re-run repeated every value of the earlier run to the printed digits"
+  },
+  "beam/coarse/111": {
+   "value": 6.217483666680027,
+   "figure": "fig5",
+   "paper": "6.2",
+   "input": "run",
+   "tol": 0.05,
+   "reason": "half the last printed digit; the 0.6.0 GPU re-run repeated every value of the earlier run to the printed digits"
+  },
+  "beam/random/001": {
+   "value": 4.52,
+   "figure": "fig5",
+   "paper": "4.5",
+   "input": "run",
+   "tol": 0.05,
+   "reason": "half the last printed digit; the 0.6.0 GPU re-run repeated every value of the earlier run to the printed digits"
+  },
+  "beam/random/101": {
+   "value": 9.2005,
+   "figure": "fig5",
+   "paper": "9.2",
+   "input": "run",
+   "tol": 0.05,
+   "reason": "half the last printed digit; the 0.6.0 GPU re-run repeated every value of the earlier run to the printed digits"
+  },
+  "beam/random/111": {
+   "value": 6.1425,
+   "figure": "fig5",
+   "paper": "6.1",
+   "input": "run",
+   "tol": 0.05,
+   "reason": "half the last printed digit; the 0.6.0 GPU re-run repeated every value of the earlier run to the printed digits"
+  },
+  "beam/map/001": {
+   "value": 4.195625,
+   "figure": "fig5",
+   "paper": "4.2",
+   "input": "run",
+   "tol": 0.05,
+   "reason": "half the last printed digit; the 0.6.0 GPU re-run repeated every value of the earlier run to the printed digits"
+  },
+  "beam/map/101": {
+   "value": 10.804375,
+   "figure": "fig5",
+   "paper": "10.8",
+   "input": "run",
+   "tol": 0.05,
+   "reason": "half the last printed digit; the 0.6.0 GPU re-run repeated every value of the earlier run to the printed digits"
+  },
+  "beam/map/111": {
+   "value": 7.988125,
+   "figure": "fig5",
+   "paper": "8.0",
+   "input": "run",
+   "tol": 0.05,
+   "reason": "half the last printed digit; the 0.6.0 GPU re-run repeated every value of the earlier run to the printed digits"
+  },
+  "beam/refined/001": {
+   "value": 3.2971261373201335,
+   "figure": "fig5",
+   "paper": "3.3",
+   "input": "run",
+   "tol": 0.05,
+   "reason": "half the last printed digit; the 0.6.0 GPU re-run repeated every value of the earlier run to the printed digits"
+  },
+  "beam/refined/101": {
+   "value": 6.453164455489198,
+   "figure": "fig5",
+   "paper": "6.5",
+   "input": "run",
+   "tol": 0.05,
+   "reason": "half the last printed digit; the 0.6.0 GPU re-run repeated every value of the earlier run to the printed digits"
+  },
+  "beam/refined/111": {
+   "value": 6.192632971261373,
+   "figure": "fig5",
+   "paper": "6.2",
+   "input": "run",
+   "tol": 0.05,
+   "reason": "half the last printed digit; the 0.6.0 GPU re-run repeated every value of the earlier run to the printed digits"
+  },
+  "beam/joint/001": {
+   "value": 4.218205138482505,
+   "figure": "fig5",
+   "paper": "4.2",
+   "input": "joint",
+   "tol": 0.05,
+   "reason": "half the last printed digit; the 0.6.0 GPU re-run repeated every value of the earlier run to the printed digits"
+  },
+  "beam/joint/101": {
+   "value": 7.221932742795302,
+   "figure": "fig5",
+   "paper": "7.2",
+   "input": "joint",
+   "tol": 0.05,
+   "reason": "half the last printed digit; the 0.6.0 GPU re-run repeated every value of the earlier run to the printed digits"
+  },
+  "beam/joint/111": {
+   "value": 6.125295603030182,
+   "figure": "fig5",
+   "paper": "6.1",
+   "input": "joint",
+   "tol": 0.05,
+   "reason": "half the last printed digit; the 0.6.0 GPU re-run repeated every value of the earlier run to the printed digits"
+  },
+  "split/n-eval-test": {
+   "value": 65252.0,
+   "figure": "fig6",
+   "paper": "65,252",
+   "input": "peaks",
+   "tol": 0,
+   "reason": "counts on the deposited peaks: deterministic"
+  },
+  "split/raw-unindexed": {
+   "value": 20.22160240299148,
+   "figure": "fig6",
+   "paper": "20",
+   "input": "peaks",
+   "tol": 0.5,
+   "reason": "counts on the deposited peaks: deterministic"
+  },
+  "split/nlstem-coverage": {
+   "value": 98.44908968307486,
+   "figure": "fig6",
+   "paper": "-",
+   "input": "peaks",
+   "tol": 0.5,
+   "reason": "counts on the deposited peaks: deterministic"
+  },
+  "split/held-out/harm": {
+   "value": 3.6995985170102004,
+   "figure": "fig6",
+   "paper": "3.70",
+   "input": "run",
+   "tol": 0.005,
+   "reason": "half the last printed digit; the 0.6.0 GPU re-run repeated every value of the earlier run to the printed digits"
+  },
+  "split/held-out/raw": {
+   "value": 3.4769195305146283,
+   "figure": "fig6",
+   "paper": "3.48",
+   "input": "run",
+   "tol": 0.005,
+   "reason": "half the last printed digit; the 0.6.0 GPU re-run repeated every value of the earlier run to the printed digits"
+  },
+  "split/held-out/nlstem": {
+   "value": 3.546938932324183,
+   "figure": "fig6",
+   "paper": "3.55",
+   "input": "run",
+   "tol": 0.005,
+   "reason": "half the last printed digit; the 0.6.0 GPU re-run repeated every value of the earlier run to the printed digits"
+  },
+  "split/held-out/mrf": {
+   "value": 3.4963405497819697,
+   "figure": "fig6",
+   "paper": "3.50",
+   "input": "run",
+   "tol": 0.005,
+   "reason": "half the last printed digit; the 0.6.0 GPU re-run repeated every value of the earlier run to the printed digits"
+  },
+  "split/held-out/random": {
+   "value": 0.17327160612405632,
+   "figure": "fig6",
+   "paper": "0.17",
+   "input": "run",
+   "tol": 0.005,
+   "reason": "half the last printed digit; the 0.6.0 GPU re-run repeated every value of the earlier run to the printed digits"
+  },
+  "split/random-frac": {
+   "value": 0.02410039710485278,
+   "figure": "fig6",
+   "paper": "-",
+   "input": "run",
+   "tol": 0.0005,
+   "reason": "half the last printed digit; the 0.6.0 GPU re-run repeated every value of the earlier run to the printed digits"
+  },
+  "split/ge-half/raw": {
+   "value": 56.557235338186985,
+   "figure": "fig6",
+   "paper": "57",
+   "input": "run",
+   "tol": 0.5,
+   "reason": "half the last printed digit; the 0.6.0 GPU re-run repeated every value of the earlier run to the printed digits"
+  },
+  "split/ge-half/harm": {
+   "value": 61.35966344583822,
+   "figure": "fig6",
+   "paper": "61",
+   "input": "run",
+   "tol": 0.5,
+   "reason": "half the last printed digit; the 0.6.0 GPU re-run repeated every value of the earlier run to the printed digits"
+  },
+  "split/all/harm": {
+   "value": 3.4236651750137925,
+   "figure": "fig6",
+   "paper": "3.42",
+   "input": "run",
+   "tol": 0.005,
+   "reason": "half the last printed digit; the 0.6.0 GPU re-run repeated every value of the earlier run to the printed digits"
+  },
+  "split/all/raw": {
+   "value": 2.773830687182002,
+   "figure": "fig6",
+   "paper": "2.77",
+   "input": "run",
+   "tol": 0.005,
+   "reason": "half the last printed digit; the 0.6.0 GPU re-run repeated every value of the earlier run to the printed digits"
+  },
+  "split/choice/harm-h": {
+   "value": 0.3,
+   "figure": "fig6",
+   "paper": "-",
+   "input": "run",
+   "tol": 0,
+   "reason": "a choice on a grid: exact"
+  },
+  "split/choice/harm-low": {
+   "value": 1.0,
+   "figure": "fig6",
+   "paper": "-",
+   "input": "run",
+   "tol": 0,
+   "reason": "a choice on a grid: exact"
+  },
+  "split/choice/mrf-beta": {
+   "value": 0.05,
+   "figure": "fig6",
+   "paper": "-",
+   "input": "run",
+   "tol": 0,
+   "reason": "a choice on a grid: exact"
+  },
+  "split/choice/nlstem-low": {
+   "value": 1.0,
+   "figure": "fig6",
+   "paper": "-",
+   "input": "run",
+   "tol": 0,
+   "reason": "a choice on a grid: exact"
+  }
+ }
+}
