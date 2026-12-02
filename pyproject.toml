@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "acom2d-repro"
+version = "0.1.0"
+description = "Helpers to reproduce the figures of the harmonic ACOM paper in molab notebooks"
+readme = "README.md"
+license = {text = "Apache-2.0"}
+requires-python = ">=3.10"
+dependencies = ["huggingface_hub", "numpy"]
+
+[project.optional-dependencies]
+torch = ["torch"]
+test = ["pytest"]
+
+[tool.setuptools]
+packages = ["acom2d_repro"]
