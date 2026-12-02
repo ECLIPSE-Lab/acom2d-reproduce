@@ -44,8 +44,8 @@ def _(mo):
     `run_joint_refinement` (Eq. (8), about 1.6 h per scan). When they are
     off, the notebook loads their deposited 0.6.0 results, and the check
     table marks those rows `loaded, not re-run`. Without a GPU, the notebook
-    runs a block of rows of the crop only (about 15 min), and the check
-    table compares only what that block can give.
+    runs a block of rows of the crop only (about 15 min on 4 cores, 14 GB
+    RAM), and the check table compares only what that block can give.
 
     py4DSTEM and pyxem do not run here. The notebook loads their deposited
     orientations and scores them with the same yardstick as scatterem.

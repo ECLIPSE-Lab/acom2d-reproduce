@@ -584,11 +584,61 @@ def build_plan(scan: str, device: str, zone_step: float = ZONE_STEP):
     if key not in _PLANS:
         on_cpu = zone_step < 1.0
         pp = PLAN_PARAMS[scan]
-        _PLANS[key] = build_orientation_plan(
-            phase(Q_MAX) if on_cpu else phase(Q_MAX, device=device), wavelength(),
-            point_group=POINT_GROUP, zone_step_deg=zone_step, **pp, **PLAN_SHELLS,
-            precession_deg=PRECESSION_DEG, n_precession=N_PRECESSION).to(device)
+        kw = dict(point_group=POINT_GROUP, zone_step_deg=zone_step, **pp, **PLAN_SHELLS,
+                  precession_deg=PRECESSION_DEG, n_precession=N_PRECESSION)
+        if on_cpu:
+            if str(device) == "cpu":
+                # One fine plan (11.6 GB) at a time in host memory: drop the
+                # plan of the other scan before building this one.
+                for k in [k for k in _PLANS if k[2] == "cpu" and k[1] < 1.0]:
+                    del _PLANS[k]
+            _PLANS[key] = _build_plan_chunked(phase(Q_MAX), wavelength(), **kw).to(device)
+        else:
+            _PLANS[key] = build_orientation_plan(phase(Q_MAX, device=device), wavelength(),
+                                                 **kw).to(device)
     return _PLANS[key]
+
+
+def _build_plan_chunked(ph, wl: float, *, zone_chunk: int = 2048, point_group: str,
+                        zone_step_deg: float, delta: float, sigma_s: float, omega: float,
+                        shells: str, shell_tol: float, precession_deg: float,
+                        n_precession: int):
+    """``build_orientation_plan`` of scatterem 0.6.0, built in chunks of zones.
+
+    Each template depends on its own zone only, so the bank is the same as
+    the one-call build (tests/test_sb2se3.py checks equality bit for bit). The
+    one-call build holds the (Z, M, 3) beam-frame reflections and two copies
+    of the (Z, S, K) bank at once: 40 GB peak for the 0.25 deg Sb2Se3 plan.
+    In chunks, the peak is the 11.6 GB bank plus one chunk. The code repeats
+    the body of ``scatterem/reconstruction/crystallography/acom/plan.py``
+    (0.6.0) with the defaults ``n_gamma=360``, ``radial_power=1``,
+    ``excitation_cutoff_q=None``.
+    """
+    from scatterem.reconstruction.crystallography.acom import plan as P
+
+    n_gamma, radial_power, cutoff = 360, 1.0, float(delta)
+    ops = P.laue_group(point_group)
+    zones = P.fundamental_directions(ops, zone_step_deg)
+    rots = P.zone_rotations(zones)
+    g = ph.g.to(torch.float64)
+    u2 = ph.U.abs().square().to(torch.float64)
+    radii = g.norm(dim=1).float()
+    q_shells, shell_index = P._make_shells(radii, shells, float(shell_tol), float(delta))
+    n_harm = n_gamma // 2 + 1
+    beam_dirs = P._precession_dirs(precession_deg, n_precession)
+    model = P.TemplateModel(ph, wl, float(sigma_s), cutoff, omega, beam_dirs)
+    coeffs = torch.empty(len(rots), len(q_shells), n_harm, dtype=torch.complex64)
+    for lo in range(0, len(rots), zone_chunk):
+        part = P._coefficient_bank(rots[lo:lo + zone_chunk], g, u2, shell_index, q_shells,
+                                   device=torch.device("cpu"), model=model, delta=float(delta),
+                                   radial_power=radial_power, n_harmonics=n_harm)
+        coeffs[lo:lo + zone_chunk] = P._enveloped_and_normalized(part, q_shells, n_harm,
+                                                                 float(delta))
+    return P.OrientationPlan(
+        zones=zones, rotations=rots, q_shells=q_shells, coeffs=coeffs, n_gamma=n_gamma,
+        delta=float(delta), sigma_s=float(sigma_s), excitation_cutoff_q=cutoff, omega=omega,
+        wavelength=wl, phase=ph, point_group=point_group, laue_ops=ops,
+        precession_deg=precession_deg, beam_dirs=beam_dirs)
 
 
 def _subset_index(subset, n: int) -> np.ndarray:
@@ -639,11 +689,13 @@ def run_acom(peaks, calibration: dict, device: str, *, grid_deg: float = ZONE_ST
     _sync(dev)
     t0 = time.time()
     # The chunk sizes do not change the result (checked bit for bit on the CPU);
-    # the GPU uses those of the paper run, the CPU larger zone chunks (2.8x faster).
+    # the GPU uses those of the paper run, the CPU larger zone chunks (faster).
+    # 1024 zones keep the match transient near 1 GB (4096: 12.6 GB) and are
+    # faster than 4096 on 4 cores (193 s against 259 s for 200 patterns).
     on_gpu = str(dev).startswith("cuda")
     res = match_orientations(tab, [plan], num_matches=NUM_MATCHES,
                              pattern_chunk_size=512 if on_gpu else 128,
-                             zone_chunk_size=64 if on_gpu else 4096)
+                             zone_chunk_size=64 if on_gpu else 1024)
     _sync(dev)
     t_match = time.time() - t0
     quats = res.quats.detach().cpu().numpy().astype(np.float32)

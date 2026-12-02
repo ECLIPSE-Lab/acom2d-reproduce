@@ -66,3 +66,40 @@ def test_numbers_keys():
     bad = {k: (got[k], e["value"]) for k, e in exp.items()
            if not abs(got[k] - e["value"]) <= e["tol"]}
     assert not bad
+
+
+def test_chunked_plan_equals_one_call_build():
+    """The zone-chunked plan build gives the bank of build_orientation_plan bit for bit.
+
+    A coarse grid and small chunks keep the test short; the 0.25 deg plan
+    (65,341 zones, chunks of 2,048) was compared once by hand (Task 10).
+    """
+    import torch
+    from scatterem.reconstruction.crystallography.acom import build_orientation_plan
+
+    kw = dict(point_group=sb2se3.POINT_GROUP, zone_step_deg=3.0, **sb2se3.PLAN_PARAMS["ef"],
+              **sb2se3.PLAN_SHELLS, precession_deg=sb2se3.PRECESSION_DEG,
+              n_precession=sb2se3.N_PRECESSION)
+    ph, wl = sb2se3.phase(sb2se3.Q_MAX), sb2se3.wavelength()
+    a = sb2se3._build_plan_chunked(ph, wl, zone_chunk=37, **kw)
+    b = build_orientation_plan(ph, wl, **kw)
+    assert a.coeffs.shape[0] > 37 * 3  # several chunks, the last one partial
+    for f in ("zones", "rotations", "q_shells", "coeffs", "laue_ops", "beam_dirs"):
+        assert torch.equal(getattr(a, f), getattr(b, f)), f
+    for f in ("n_gamma", "delta", "sigma_s", "excitation_cutoff_q", "omega", "wavelength",
+              "point_group", "precession_deg"):
+        assert getattr(a, f) == getattr(b, f), f
+
+
+def test_cpu_cache_keeps_one_fine_plan(monkeypatch):
+    """On the CPU, building the plan of one scan drops the fine plan of the other."""
+    monkeypatch.setattr(sb2se3, "_PLANS", {})
+    monkeypatch.setattr(sb2se3, "_build_plan_chunked", lambda *a, **k: _FakePlan())
+    sb2se3.build_plan("ef", "cpu", 0.25)
+    sb2se3.build_plan("noef", "cpu", 0.25)
+    assert list(sb2se3._PLANS) == [("noef", 0.25, "cpu")]
+
+
+class _FakePlan:
+    def to(self, device):
+        return self

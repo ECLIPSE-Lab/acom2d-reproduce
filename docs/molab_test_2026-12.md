@@ -2,8 +2,10 @@
 
 This record gives the result of the private test of the four notebooks on
 molab (marimo's hosted notebooks), run on 2026-12-02. Every check row of every
-run is ok. No fix to the notebooks, to `acom2d_repro` or to the data was
-necessary.
+GPU-session run is ok. Step 3 (a CPU-only molab session) is still pending.
+The molab runs needed no fix. After them, fix round 1 cut the host memory of
+the Fig. 4 CPU path (see "Fig. 4 CPU path: memory fix"); the molab runs used
+the code before that fix (commit d3aae9d).
 
 ## Session and software
 
@@ -41,10 +43,12 @@ site-packages on `sys.path`, but `uv pip` sees only the venv. Thus `uv pip
 freeze` is empty, a constraints file made from it pins nothing, and step 3
 put a second numpy (2.5.5), scipy, matplotlib, h5py and 23 other packages into
 the venv, in front of the preinstalled ones. Step 4 removed these 27
-packages before any notebook ran. torch was not touched. A user who installs
-with plain `pip install` gets the same shadow copies. A better constraints
-file reads the versions from `importlib.metadata.distributions(path=[
-"/usr/local/lib/python3.13/site-packages"])`.
+packages before any notebook ran. torch was not touched. This was seen once,
+in this session. Not tested: whether a plain `pip install` makes the same
+shadow copies, and whether a constraints file built from
+`importlib.metadata.distributions(path=["/usr/local/lib/python3.13/site-packages"])`
+prevents them. The paths `/tmp/uv-venv` and `python3.13` are those of this
+session and change when molab changes its Python version.
 
 ### How the notebooks ran
 
@@ -63,7 +67,29 @@ so only the first run of each dataset downloaded its files.
 
 The raw paths of Figs. 5 and 6 ran twice. The first driver did not save the
 block comparison; the second run (`fig5_raw2`, `fig6_raw2` below) did. Both
-runs gave the same check tables and wall times within 0.1 min.
+runs gave the same check tables and wall times within 0.1 min. The raw
+paths of Figs. 5 and 6 read the same scan rows (0-63), so both read the same
+1,302,928,496 bytes.
+
+### Not tested
+
+This run does not show four things that the preprint-day run must show:
+
+1. The notebooks were not opened from GitHub on molab. Their text was
+   uploaded through the kernel and run by the driver (ruling: do not open
+   the private repository from molab).
+2. The PEP 723 inline dependencies were not resolved. The wheels were
+   installed by hand (see Install).
+3. The versions in the tables come from the driver (`run_nb.py`), not from
+   the header cell of the notebook. The header cell ran, but its output was
+   not recorded.
+4. The run did not start from a fresh session. The session was set up before
+   the first notebook, and all runs shared its venv, Warp cache and Hugging
+   Face cache.
+
+The gate for these four items is the preprint-day run: open each notebook
+from the public repository in a fresh molab session with no tokens, and let
+molab resolve the inline dependencies.
 
 ## Summary
 
@@ -77,7 +103,7 @@ runs gave the same check tables and wall times within 0.1 min.
 | Fig. 6, raw (rows 0-63) | 1.7 min | 60.0 / 14.9 GiB | 5.7 GiB | 244 MB + 1.30 GB range reads | all ok |
 | Fig. 4, default | 37.1 min | 25.7 / 24.3 GiB | 46.4 GiB | 303 MB | all ok; 3 rows loaded, not re-run |
 | Fig. 4, raw (both ARINA scans) | 40.7 min | 29.4 / 24.3 GiB | 46.6 GiB | 3.48 GB | all ok; 3 rows loaded, not re-run |
-| Fig. 4, CPU subset (GPU hidden; proxy, see below) | 16.9 min | none | 56.5 GiB | 303 MB | all ok; 6 rows loaded, not re-run |
+| Fig. 4, CPU subset (GPU hidden, 20 cores; proxy, code of d3aae9d, see below) | 16.9 min | none | 56.5 GiB | 303 MB | all ok; 6 rows loaded, not re-run |
 
 "All ok" means that no row has a status other than `ok`, `ok (...)`,
 `loaded, not re-run` or `not a check`. The wall times agree with the local
@@ -100,17 +126,24 @@ runs of Tasks 7-9 (Fig. 4 38.5 min, Fig. 5 3.9 min, Fig. 6 1.7 min, Fig. 7
   10 can stay; it covers the one-peak differences of the detection, which
   this path does not repeat.
 - **Small float differences.** Some rows differ from the deposited 0.6.0
-  value in the fifth or sixth digit (for example Fig. 7 `mis/tilt-median`
-  4.42138 against 4.42139, Fig. 5 `beam/joint/001` 4.21901 against 4.21821,
-  Fig. 4 `crop/rep-median/scatterem_coarse_z0p25` 0.057405 against
-  0.057387). All are far inside the tolerances. The cause is the other GPU and
-  torch build (2.11.0+cu130 here, 2.15.0+cu132 in the local runs), which changes the order of
-  floating-point sums.
+  value in the fifth or sixth digit. All are far inside the tolerances.
+  There are two kinds:
+  - The joint rows of Fig. 5 vary between runs on this one session. Fig. 5
+    default gives `beam/joint/001` 4.21901 and `expl/joint/mean` 54.11984;
+    both raw runs give 4.218205 and 54.11929, equal to the deposit. The
+    cause is not known: run-to-run non-determinism of the joint refinement,
+    or a difference between the default and the raw path. `expl/refined/mean`
+    varies in the same way (55.68890 against 55.68931).
+  - Some Fig. 4 and Fig. 7 rows are the same in every molab run but differ
+    from the deposit (for example Fig. 7 `mis/tilt-median` 4.42138 against
+    4.42139, Fig. 4 `crop/rep-median/scatterem_coarse_z0p25` 0.057405
+    against 0.057387). The cause is not tested.
 - **Memory.** The largest GPU use (60 GiB by `nvidia-smi`, Fig. 6 raw) is
   mostly the Warp memory pool; torch itself needs at most 24.3 GiB (Fig. 4).
-  A 48 GB GPU is enough for all paths. Fig. 4 needs 46-47 GiB host RAM on
-  the GPU path and 56.5 GiB on the CPU path. molab gives 160 GiB to a GPU
-  session.
+  A run on a 48 GB GPU was not part of this test. Fig. 4 needs 46-47 GiB
+  peak RSS on the GPU path and 56.5 GiB on the CPU path (code of d3aae9d);
+  the machine's `used` memory (`free -m`) peaked higher, at 59.7 GiB (GPU
+  path) and 69.4 GiB (CPU path). molab gives 160 GiB to a GPU session.
 - **Log message.** Figs. 5 and 6 print "sigma_q = 0.01558 exceeds half the
   smallest shell gap ... clamped to 0.01374". This is a warning of
   scatterem 0.6.0, not an error; the check rows are ok.
@@ -118,16 +151,67 @@ runs of Tasks 7-9 (Fig. 4 38.5 min, Fig. 5 3.9 min, Fig. 6 1.7 min, Fig. 7
 ## Step 3: CPU-only session (pending)
 
 The CPU-only molab session is not done yet. It needs a second session from
-the owner.
+the owner. The two runs below are proxies. Neither is a result of a molab
+CPU session.
 
-As a proxy, the Fig. 4 default notebook ran on the GPU session with
-`CUDA_VISIBLE_DEVICES` empty, so `pick()` selected the CPU. It took 16.9 min
-on 20 cores (match 8.1 + 8.4 min) and all rows are ok. Its peak RSS was
-56.5 GiB. The marimo documentation gives 4 CPUs and 32 GB RAM for a molab
-session without a GPU. If a CPU-only session has that size, the Fig. 4 CPU
-subset will run out of memory (the 0.25° plan is built on the CPU), and with
-4 cores the match will take longer than 15 min. The real CPU-only session must
-measure both.
+**Proxy 1, molab GPU session, code of d3aae9d.** The Fig. 4 default notebook
+ran with `CUDA_VISIBLE_DEVICES` empty, so `pick()` selected the CPU. It took
+16.9 min on 20 cores (match 8.1 + 8.4 min), and all rows are ok. Its peak
+RSS was 56.5 GiB. The marimo documentation gives 4 CPUs and 32 GB RAM for a
+molab session without a GPU, so this code would not fit such a session.
+
+### Fig. 4 CPU path: memory fix
+
+Measurement on 4 cores (code of d3aae9d, `ef` scan, 200 positions):
+
+| step | peak RSS | resident after |
+|---|---|---|
+| peak lists loaded | 0.8 GiB | 0.8 GiB |
+| 0.25° plan, one call of `build_orientation_plan` | 40.5 GiB | 12.4 GiB |
+| match, `zone_chunk_size=4096` | 25.1 GiB | 12.5 GiB |
+
+The plan holds 65,341 zones × 131 shells × 181 harmonics (complex64,
+11.6 GB). The one-call build holds the beam-frame reflections of all zones
+and two copies of the bank at once. The notebook also kept the plans of both
+scans in its cache. These three items gave the 56.5 GiB.
+
+The fix changes only `acom2d_repro/sb2se3.py`:
+
+1. Build the 0.25° plan in chunks of 2,048 zones (`_build_plan_chunked`).
+   It repeats the body of scatterem 0.6.0's `build_orientation_plan` and
+   calls its internal functions. Each template depends on its own zone only.
+   The bank is the same bit for bit: checked by hand at 0.25° (all fields
+   equal) and by `test_chunked_plan_equals_one_call_build` at 3°.
+2. Keep one fine plan in the CPU cache: building the plan of one scan drops
+   the plan of the other (`test_cpu_cache_keeps_one_fine_plan`).
+3. Match with `zone_chunk_size=1024` on the CPU instead of 4096. The
+   orientations are the same bit for bit (200 patterns), and the match is
+   faster on 4 cores (193 s against 259 s).
+
+The GPU path also builds its 0.25° plan on the CPU, so it uses the chunked
+build too; its bank is the same. scatterem 0.6.0 and the deposited data are
+not changed.
+
+**Proxy 2, local workstation, fixed code.** The Fig. 4 default notebook ran
+with the GPU hidden (`CUDA_VISIBLE_DEVICES=`), on 4 cores
+(`taskset -c 0-3`, `OMP_NUM_THREADS=4`, `MKL_NUM_THREADS=4`; torch takes its
+thread count from `OMP_NUM_THREADS`). The other cores carried a load of about 4 from other
+users. Python 3.12.10, torch 2.15.0+cu132, scatterem 0.6.0.
+
+| quantity | value |
+|---|---|
+| wall time | 15.5 min (plan + match: `ef` 7.3 min, `noef` 7.9 min) |
+| peak RSS | 13.9 GiB (`/usr/bin/time` 14,572,572 kB) |
+| check table | all ok; 6 rows loaded, not re-run |
+
+The check rows are the same as those of proxy 1, except
+`crop/rep-median/scatterem_coarse_z0p25`: 0.04610 against 0.04492 (want
+0.04037, tolerance 0.02 for the CPU subset). Proxy 1, with the old code,
+also differs from the reference value (0.04492), so the difference does not
+come from the fix. The CPU tolerance stays 0.02.
+
+The molab CPU session must still confirm the time and the memory on its own
+hardware.
 
 ## Full check tables
 
@@ -519,6 +603,42 @@ scatterem 0.6.0 value; `paper` is the value printed in the paper.
 | crop/rep-1deg/py4dstem_matched | 84 | 84 | 1e-06 | ok |
 | crop/rep-1deg/pyxem | 68.5 | 68.5 | 1e-06 | ok |
 | crop/rep-median/scatterem_coarse_z0p25 | 0.0449195 | 0.040367 | 0.02 | ok |
+| crop/rep-median/py4dstem_matched | 0.0593607 | 0.0593607 | 1e-06 | ok |
+| crop/rep-median/scatterem_refined | 0.0682329 | 0.0682329 | 0.02 | loaded, not re-run |
+| crop/rep-median/scatterem_pp | 0.7647 | 0.7647 | 0.02 | loaded, not re-run |
+| crop/prec/scatterem_coarse_z0p25/in_plane/median | 0.0258034 | 0.0258034 | 0.02 | ok |
+| crop/prec/scatterem_coarse_z0p25/in_plane/p75 | 0.0561417 | 0.0561416 | 0.02 | ok |
+| crop/prec/scatterem_coarse_z0p25/tilt/p75 | 0.291092 | 0.291092 | 0.02 | ok |
+| subset/slot0-within-0.05deg | 99.75 | 100 | 1 | ok |
+
+
+### fig4_cpu_local_4cores (proxy 2, fixed code, local workstation)
+
+- status: finished; wall time 15.5 min
+- versions: {'python': '3.12.10', 'scatterem': '0.6.0', 'torch': '2.15.0+cu132', 'torch_cuda': '13.2', 'numpy': '2.5.5', 'marimo': '0.26.0', 'warp': '1.20.0'}
+- peak GPU memory (nvidia-smi): 2.2 GiB; torch max allocated 0.0 GiB
+- peak host memory: process max RSS 13.9 GiB; machine 'used' (free -m) 77.7 GiB
+- positions: stride-2 points of crop grid rows 50-51 (200 positions per scan)
+- download: 302728976
+- steps (min): ef: peaks 0.0; ef: calibration 0.0; ef: match 0.25 deg 7.3; noef: peaks 0.0; noef: calibration 0.0; noef: match 0.25 deg 7.9; analysis (both scans) 0.1
+
+| name | got | want | tol | status |
+|---|---|---|---|---|
+| peaks-median/ef | 47 | 47 | 0 | ok |
+| dk/ef | 0.0169823 | 0.0169823 | 5e-07 | loaded, not re-run |
+| ell/ef | 0.655085 | 0.655085 | 0.005 | loaded, not re-run |
+| dk-rel-unc/ef | 0.00306641 | 0.00306641 | 0.0005 | loaded, not re-run |
+| shells-n/grid-0.01 | 131 | 131 | 0 | ok |
+| crop/n-positions | 200 | 200 | 0 | ok |
+| crop/expl/scatterem_coarse_z0p25/ef | 73.9439 | 73.9439 | 0.05 | ok |
+| crop/expl/py4dstem_matched/ef | 61.7682 | 61.7682 | 1e-06 | ok |
+| crop/expl/pyxem/ef | 37.0873 | 37.0873 | 1e-06 | ok |
+| crop/expl/scatterem_pp/ef | 62.8634 | 62.8634 | 0.05 | loaded, not re-run |
+| crop/expl/scatterem_coarse_z0p25/noef | 70.2258 | 70.2258 | 0.05 | ok |
+| crop/rep-1deg/scatterem_coarse_z0p25 | 97 | 97 | 0.5 | ok |
+| crop/rep-1deg/py4dstem_matched | 84 | 84 | 1e-06 | ok |
+| crop/rep-1deg/pyxem | 68.5 | 68.5 | 1e-06 | ok |
+| crop/rep-median/scatterem_coarse_z0p25 | 0.0460951 | 0.040367 | 0.02 | ok |
 | crop/rep-median/py4dstem_matched | 0.0593607 | 0.0593607 | 1e-06 | ok |
 | crop/rep-median/scatterem_refined | 0.0682329 | 0.0682329 | 0.02 | loaded, not re-run |
 | crop/rep-median/scatterem_pp | 0.7647 | 0.7647 | 0.02 | loaded, not re-run |
