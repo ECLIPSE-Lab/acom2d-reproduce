@@ -98,6 +98,23 @@ def test_check_marks_rows_by_source():
     assert st["t0/noise-z"] == st["cmp/pearson"] == st["cal/ring/211"] == "ok"
     rows, md = nialcrmo.check({"plan/delta": 0.03}, loaded=("plan/delta",), skip_missing=True)
     assert [r["status"] for r in rows] == ["loaded, not re-run"]
+    assert rows[0]["input"] == nialcrmo.LOADED_INPUT  # input and status agree
     assert "cal/ring-max" not in md
     _, md = nialcrmo.check(got)
     assert "within 1 %" in md  # the note of cal/ring-max is printed under the table
+
+
+def test_pattern_rings_draws_checked_deposited_disks():
+    """Panel B draws the deposited disks, and only if the loaded peak list
+    gives the same disks at PATTERN_RC."""
+    fd = nialcrmo.load_figdata()
+    cal = {k: np.zeros((1024, 1024), np.float32) for k in ("a", "b", "kappa")}
+    cal["R0"] = np.full((1024, 1024), 29.0, np.float32)
+    flat = nialcrmo.PATTERN_RC[0] * 1024 + nialcrmo.PATTERN_RC[1]
+    dep = fd["pattern_peaks"]
+    pk = {"idx": np.full(len(dep), flat), "offset_px": dep - fd["pattern_centre"]}
+    r = nialcrmo.pattern_rings(pk, cal, fd)
+    assert np.array_equal(r["peaks"], dep)
+    pk["offset_px"] = pk["offset_px"] + 0.5
+    with pytest.raises(ValueError):
+        nialcrmo.pattern_rings(pk, cal, fd)

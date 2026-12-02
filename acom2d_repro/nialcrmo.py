@@ -767,6 +767,7 @@ _INPUT_NOTE = {
     "cal": "ring calibration (step 4)",
     "setting": "a setting of the run",
 }
+LOADED_INPUT = "deposited 0.6.0 step-5 log (plan search not run)"
 
 
 def check(got: dict[str, float], *,
@@ -784,7 +785,8 @@ def check(got: dict[str, float], *,
     comparison rows when only the sum ran. ``not a check: setting``: the
     value is a setting of the run. ``not computed``: ``got`` has no value
     (left out with ``skip_missing``). ``loaded``: keys whose value this run
-    read from the deposit (the plan parameters of a CPU subset run).
+    read from the deposit (the plan parameters of a CPU subset run); their
+    input column says so.
     """
     from .check import compare
 
@@ -813,7 +815,8 @@ def check(got: dict[str, float], *,
             status = "ok" if r.ok else "NOT OK"
         rows.append({"name": k, "got": None if r is None else r.got, "want": e["value"],
                      "paper": e["paper"], "tol": e["tol"], "status": status,
-                     "input": _INPUT_NOTE[e["input"]], "note": e.get("note")})
+                     "input": (LOADED_INPUT if k in loaded else _INPUT_NOTE[e["input"]]),
+                     "note": e.get("note")})
     return rows, _table_md(rows, {k: exp[k] for k in (r["name"] for r in rows)})
 
 
@@ -875,40 +878,72 @@ SUBSET_ANGLE_TOL = 0.001  # deg, angle rows of the band
 def check_subset(state: dict, device: str = "cpu") -> tuple[list[dict], str]:
     """Check of a subset run (CPU, a band of scan rows).
 
+    ``state``: ``acom`` and ``mis`` of the sum band; ``t0``: the untilted
+    map (deposited whole-field map, or this run's band); ``t0_acom``: this
+    run's untilted band result, or None when the untilted map was loaded.
+
     The deposited 0.6.0 orientations of the same patterns go through the
     same step-6 code (reference orientation of the band, KAM, noise), and
-    their numbers are the reference values. Extra rows give the share of
-    subset matches within ``SUBSET_AGREE_DEG`` of the deposited ones.
+    their numbers are the reference values. ``acom/n-patterns`` compares the
+    patterns this run selects from the peak list with the patterns of the
+    deposited orientations in the band. Extra rows give the share of subset
+    matches within ``SUBSET_AGREE_DEG`` of the deposited ones. With
+    ``t0_acom``, the same rows are added for the untilted band, and the
+    comparison rows use this run's untilted map on the ``got`` side and the
+    deposited untilted orientations (same step-6 code) on the ``want`` side.
     """
     acom, mis = state["acom"], state["mis"]
+    t0_acom = state.get("t0_acom")
     rows = (acom["first_row"], acom["last_row"])
+    band = rows_positions(rows)
     racom = reference_acom("sum", acom["sel"], rows)
     rmis = misorientation(racom, device)
     keys = ("mis/gt10", "mis/noise-z", "mis/tilt-median", "mis/omega-z-p1", "mis/omega-z-p50",
             "mis/omega-z-p99", "mis/kam-z-median")
     got = {k: x for k, x in numbers(mis=mis).items() if k in keys}
     want = {k: x for k, x in numbers(mis=rmis).items() if k in keys}
-    got["acom/n-patterns"] = want["acom/n-patterns"] = float(acom["n_patterns"])
     tol = {k: (0.05 if k == "mis/gt10" else SUBSET_ANGLE_TOL) for k in keys}
+    statuses = {}
+    # Patterns with >= 4 peaks in the band (this run, from the peak list)
+    # against the patterns of the deposited step-5 orientations in the band.
+    got["acom/n-patterns"] = float(acom["n_patterns"])
+    want["acom/n-patterns"] = float(np.isin(load_reference("sum")["sel"], band).sum())
     tol["acom/n-patterns"] = 0
-    statuses = {"acom/n-patterns": "peaks"}
-    if state.get("t0") is not None:
-        t0b = rows_of(state["t0"], rows)
-        g = numbers(cmp=sum_vs_untilted(mis, t0b))
-        w = numbers(cmp=sum_vs_untilted(rmis, t0b))
-        for k in ("cmp/abs-diff-median", "cmp/pearson", "cmp/offset"):
-            got[k], want[k] = g[k], w[k]
-            tol[k] = 0.0005 if k == "cmp/pearson" else SUBSET_ANGLE_TOL
-            statuses[k] = "cmp"
-    extra = {
-        f"subset/coarse-within-{SUBSET_AGREE_DEG:g}deg": _agreement(
-            acom["quat_coarse"][:, 0], racom["quat_coarse"][:, 0], SUBSET_AGREE_DEG),
-        f"subset/refined-within-{SUBSET_AGREE_DEG:g}deg": _agreement(
-            acom["quat"], racom["quat"], SUBSET_AGREE_DEG),
+    statuses["acom/n-patterns"] = "peaks"
+    agree = {
+        f"subset/coarse-within-{SUBSET_AGREE_DEG:g}deg": (acom["quat_coarse"][:, 0],
+                                                         racom["quat_coarse"][:, 0]),
+        f"subset/refined-within-{SUBSET_AGREE_DEG:g}deg": (acom["quat"], racom["quat"]),
     }
-    got.update(extra)
-    want.update({k: 100.0 for k in extra})
-    tol.update({k: 1.0 for k in extra})
+    if t0_acom is not None:
+        rt0 = reference_acom("t0", t0_acom["sel"], rows)
+        rt0mis = misorientation(rt0, device)
+        g, w = numbers(t0=state["t0"]), numbers(t0=rt0mis)
+        for k in ("t0/noise-z", "t0/tilt-median", "t0/kam-z-median"):
+            got[k], want[k], tol[k] = g[k], w[k], SUBSET_ANGLE_TOL
+        got["t0/n-patterns"] = float(t0_acom["n_patterns"])
+        want["t0/n-patterns"] = float(np.isin(load_reference("t0")["sel"], band).sum())
+        tol["t0/n-patterns"] = 0
+        statuses["t0/n-patterns"] = "peaks"
+        agree[f"subset/t0-refined-within-{SUBSET_AGREE_DEG:g}deg"] = (t0_acom["quat"],
+                                                                     rt0["quat"])
+        gc = numbers(cmp=sum_vs_untilted(mis, state["t0"]))
+        wc = numbers(cmp=sum_vs_untilted(rmis, rt0mis))
+        cmp_status = "run"
+    elif state.get("t0") is not None:
+        t0b = rows_of(state["t0"], rows)
+        gc = numbers(cmp=sum_vs_untilted(mis, t0b))
+        wc = numbers(cmp=sum_vs_untilted(rmis, t0b))
+        cmp_status = "cmp"
+    else:
+        gc = wc = None
+    if gc is not None:
+        for k in ("cmp/abs-diff-median", "cmp/pearson", "cmp/offset"):
+            got[k], want[k] = gc[k], wc[k]
+            tol[k] = 0.0005 if k == "cmp/pearson" else SUBSET_ANGLE_TOL
+            statuses[k] = cmp_status
+    for k, (qa, qb) in agree.items():
+        got[k], want[k], tol[k] = _agreement(qa, qb, SUBSET_AGREE_DEG), 100.0, 1.0
     from .check import compare
 
     out = []
@@ -932,22 +967,29 @@ def check_subset(state: dict, device: str = "cpu") -> tuple[list[dict], str]:
 
 # ----------------------------------------------------------------- figure
 def load_figdata() -> dict:
-    """Deposited step-7 arrays: the virtual ADF of scan 763 and the averaged
-    raw pattern of panel B (5 x 5 positions at ``PATTERN_RC``), with its
-    beam centre. The raw scans are not public, so this pattern comes from
-    the deposit in every run."""
+    """Deposited step-7 arrays: the virtual ADF of scan 763 and the pattern
+    of panel B, the mean of the raw frames of the untilted scan 763 at the
+    5 x 5 positions around ``PATTERN_RC`` (not the sum), with its beam
+    centre and the disks of the sum peak list at ``PATTERN_RC``. The raw
+    scans are not public, so the pattern comes from the deposit in every
+    run."""
     d = _npz("sum_figdata")
     js = _json("sum_figdata_json")
     if tuple(int(v) for v in d["pattern_rc"]) != PATTERN_RC or js["pattern_avg"] != PATTERN_AVG:
         raise ValueError("deposited figure pattern is not at PATTERN_RC / PATTERN_AVG")
     return {"vadf_full": d["vadf_full"], "pattern": d["pattern"],
             "pattern_centre": d["pattern_centre"], "pattern_rc": PATTERN_RC,
-            "pattern_peaks_deposited": d["pattern_peaks"]}
+            "pattern_peaks": d["pattern_peaks"]}
 
 
 def pattern_rings(peaks: dict, calibration: dict, figdata: dict) -> dict:
-    """Detected disks of the centre frame at ``PATTERN_RC`` and the {110},
-    {211}, {220} rings of the local calibration (``step7_figdata.py``)."""
+    """The disks of the sum peak list at ``PATTERN_RC`` and the {110},
+    {211}, {220} rings of the local calibration (``step7_figdata.py``).
+
+    The disks drawn are the deposited ones of ``figdata``; the function
+    checks that the loaded peak list gives the same disks (ValueError if
+    not), so panel B and the peak list of the run agree.
+    """
     r, c = PATTERN_RC
     flat = r * SCAN_SHAPE[1] + c
     centre = figdata["pattern_centre"]
@@ -958,7 +1000,12 @@ def pattern_rings(peaks: dict, calibration: dict, figdata: dict) -> dict:
     for name, rho in RINGS.items():
         rad = R0 * rho * (1 + kap * (rho**2 - 1)) * (1 + a * np.cos(2 * phi) + b * np.sin(2 * phi))
         rings[name] = np.stack([centre[0] + rad * np.sin(phi), centre[1] + rad * np.cos(phi)], 1)
-    return {"peaks": peaks["offset_px"][m] + centre, "rings": rings, "R0": R0}
+    mine = peaks["offset_px"][m] + centre
+    dep = figdata["pattern_peaks"]
+    if mine.shape != dep.shape or not np.allclose(mine, dep, atol=1e-4):
+        raise ValueError("the peak list gives other disks at PATTERN_RC than the deposited "
+                         "figure data")
+    return {"peaks": dep, "rings": rings, "R0": R0}
 
 
 _BOX = {"boxstyle": "round,pad=0.2", "facecolor": "white", "alpha": 0.8, "edgecolor": "none"}
@@ -984,7 +1031,8 @@ def figure(acom: dict, mis: dict, figdata: dict, rings: dict, *, band: bool = Fa
     """Fig. 7, with the layout of ``fig_nialcrmo.py``.
 
     A, virtual ADF of the whole scan (deposited), the rows used marked;
-    B, the averaged raw pattern and the disks of the centre frame (deposited)
+    B, the mean of 5 x 5 untilted raw frames and the disks of the sum peak
+    list at that position (deposited)
     and the local {110}, {211}, {220} rings of the calibration
     (``rings_from``: "this run" or "deposited"); C, IPF map along the beam, grey
     where the orientation is more than 10 deg from the mean; D, rotation
@@ -1045,8 +1093,8 @@ def figure(acom: dict, mis: dict, figdata: dict, rings: dict, *, band: bool = Fa
     bar_px = 0.5 / G110 * rings["R0"]
     _bar(a, bar_px, "0.5 Å$^{-1}$", "white")
     _clean(a)
-    axes["b"] = (a, "deposited 5×5 mean pattern and disks\n(raw not public); "
-                    f"rings: {rings_from} calibration")
+    axes["b"] = (a, "deposited: mean of 5×5 untilted raw frames,\ndisks of the sum peak "
+                    f"list (raw not public); rings: {rings_from} calibration")
 
     ipf = np.full(((lr - fr) * nx, 3), 1.0)
     ipf[acom["sel"] - fr * nx] = style.ipf_colors(style.beam_in_crystal(acom["quat"]))

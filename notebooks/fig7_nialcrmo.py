@@ -132,9 +132,11 @@ def _(mo, nialcrmo):
     | `MAPED_REF_SCAN` | 763 | `REF_SCAN = {nialcrmo.REF_SCAN}` (untilted scan, panel A) |
     | `MAPED_EXCLUDE_R`, `MAPED_R_MAX`, `MAPED_DISK_R_PX` | 10, 82, 4.6 | `DETECT_SETTINGS` = {_s['exclude_r_px']:g}, {_s['r_max_px']:g}, {_s['disk_r_px']:g} (detection; not run here) |
 
-    The averaged pattern of panel B comes from the deposit
-    (`reference/sum_figdata.npz`); the notebook checks that it sits at
-    `PATTERN_RC` with `PATTERN_AVG`.
+    The pattern of panel B (mean of the raw frames of the untilted scan at
+    5 × 5 positions) and its disks come from the deposit
+    (`reference/sum_figdata.npz`); the notebook checks that the pattern sits
+    at `PATTERN_RC` with `PATTERN_AVG`, and that the loaded peak list gives
+    the same disks there.
     """)
     return
 
@@ -226,19 +228,20 @@ def _(acom, device, is_gpu, mis, nialcrmo, positions, recalibrate, run_untilted,
         _cal = nialcrmo.calibrate(_pk) if recalibrate else nialcrmo.load_calibration("t0")
         _ld = nialcrmo.load("t0", calibration=_cal, peaks=_pk)
         if is_gpu:
-            _acom = nialcrmo.run_acom(_ld, device)
+            t0_acom = nialcrmo.run_acom(_ld, device)
         else:
-            _acom = nialcrmo.run_acom(_ld, device, subset=positions,
-                                      params=nialcrmo.load_log("t0")["plan_parameters"])
-        t0_mis = nialcrmo.misorientation(_acom, device)
+            t0_acom = nialcrmo.run_acom(_ld, device, subset=positions,
+                                        params=nialcrmo.load_log("t0")["plan_parameters"])
+        t0_mis = nialcrmo.misorientation(t0_acom, device)
     else:
+        t0_acom = None  # the deposited map of the untilted scan
         t0_mis = nialcrmo.load_misorientation("t0")
     _t0_rows = t0_mis if is_gpu else nialcrmo.rows_of(t0_mis, (acom["first_row"],
                                                                 acom["last_row"]))
     cmp = nialcrmo.sum_vs_untilted(mis, _t0_rows)
     t0_timings = {"untilted scan" + ("" if run_untilted else " (loaded)") + ", comparison":
                   time.time() - _t0}
-    return cmp, t0_mis, t0_timings
+    return cmp, t0_acom, t0_mis, t0_timings
 
 
 @app.cell
@@ -257,9 +260,11 @@ def _(mo):
     mo.md(r"""
     **Fig. 7.** A, virtual annular dark field of the untilted scan
     (deposited step-0 image); the dashed lines mark the rows used. B, mean
-    of 5 × 5 summed patterns at scan position (888, 547) with the disks
-    detected in its centre pattern (deposited: the raw scans are not public)
-    and the {110}, {211} and {220} rings of the local calibration. C, IPF map
+    of the raw untilted patterns (scan 763) at the 5 × 5 positions around
+    scan position (888, 547), with the disks that the detection found in
+    the five-tilt sum at (888, 547) (both deposited: the raw scans are not
+    public), and the {110}, {211} and {220} rings of the local calibration
+    at that position. C, IPF map
     along the beam; grey where the orientation is more than 10° from the
     mean of the field. D, rotation about the beam, ω_z, relative to the mean
     orientation. On the CPU, panels C and D show the band of rows only,
@@ -270,7 +275,7 @@ def _(mo):
 
 @app.cell
 def _(acom, calibration, cmp, is_gpu, mis, mo, nialcrmo, peaks, recalibrate, run_untilted,
-      t0_mis):
+      t0_acom, t0_mis):
     # Check table.
     _ran = ("run", "peaks") + (("cal",) if recalibrate else ()) + \
         (("t0",) if run_untilted else ())
@@ -288,11 +293,11 @@ def _(acom, calibration, cmp, is_gpu, mis, mo, nialcrmo, peaks, recalibrate, run
                                       loaded=("plan/delta", "plan/sigma_s", "plan/omega",
                                               "plan/explained"))
         _rows2, _md2 = nialcrmo.check_subset(
-            {"acom": acom, "mis": mis, "t0": t0_mis if run_untilted else
-             nialcrmo.load_misorientation("t0")})
+            {"acom": acom, "mis": mis, "t0": t0_mis, "t0_acom": t0_acom})
         check_rows = _rows1 + _rows2
         _md = ("Whole-field rows:\n\n" + _md1 + "\n\nBand rows (the deposited 0.6.0 "
-               "orientations of the same patterns go through the same misorientation code):\n\n" + _md2)
+               "orientations of the same patterns go through the same misorientation "
+               "code):\n\n" + _md2)
         _head = "CPU subset."
     _bad = [r["name"] for r in check_rows if not nialcrmo.is_ok(r["status"])]
     _head += " All rows are ok." if not _bad else f" **Rows not ok ({len(_bad)}):** " + \
