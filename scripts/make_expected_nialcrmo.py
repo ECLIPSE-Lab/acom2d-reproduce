@@ -4,7 +4,8 @@
 
 Every value comes from the deposit (HF philipp-pelz/acom2d-paper, tag v1.0,
 ``nialcrmo/peaks`` and ``nialcrmo/reference``): the files of the 0.6.0
-re-run of the paper's step scripts (the NiAl run of the authors). The script reads the JSON summaries of steps 3-6 and step 8 as they are;
+re-run of the paper's step scripts (the NiAl run of the authors). The script
+reads the JSON summaries of steps 3-6 and step 8 as they are;
 only the share of positions more than 10 deg from the mean is counted from
 the deposited step-6 map (``sum_misorientation.npz``), as ``compare.py`` of
 the re-run does. It does not use the notebook code
@@ -55,7 +56,7 @@ SPEC = {
     "peaks/median": ("12", "peaks", 0, EXACT, MAIN),
     "peaks/p10": ("10", "peaks", 0, EXACT, S3),
     "peaks/p90": ("15", "peaks", 0, EXACT, S3),
-    "cal/ring-max": ("within 1", "cal", 0.005, CAL, MAIN),
+    "cal/ring-max": ("within about 1", "cal", 0.005, CAL, MAIN),
     "cal/ring/110": ("0.4", "cal", 0.05, CAL, S74),
     "cal/ring/211": ("1.0", "cal", 0.05, CAL, S74),
     "cal/ring/220": ("0.6", "cal", 0.05, CAL, S74),
@@ -89,10 +90,10 @@ SPEC = {
 PAPER_RUN = {"peaks/n": "12,528,694", "cmp/n-positions": "1,002,137"}
 NOTES = {  # rows whose 0.6.0 value differs from the paper value (or paper-run value)
     "cal/ring-max": (
-        "The main text says the rings sit 'within 1 %' at 90 % of the positions. The largest "
-        "p5-p95 error is 1.01 % ({211}), the same in the paper run and in 0.6.0; "
-        "Supplementary Section S7.4 prints 1.0 %. A rounding question for the text; the "
-        "decision on the wording is pending."),
+        "The main text says the rings sit 'within about 1 %' at 90 % of the positions "
+        "(changed on 2026-12-02; before: 'within 1 %'). The largest p5-p95 error is "
+        "1.01 % ({211}), the same in the paper run and in 0.6.0; Supplementary Section "
+        "S7.4 prints 1.0 %."),
     "peaks/n": (
         "Not printed. The paper-run peak list holds 12,528,694 peaks; the 0.6.0 "
         "detection finds 12,528,705 (149 of 1,007,012 patterns differ by one peak; "
