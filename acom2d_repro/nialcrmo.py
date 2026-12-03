@@ -1097,7 +1097,7 @@ def figure(acom: dict, mis: dict, figdata: dict, rings: dict, *, band: bool = Fa
     for name, col in (("110", "#66ccee"), ("211", "#ccbb44"), ("220", "#ee6677")):
         ring = rings["rings"][name]
         a.plot(ring[:, 1], ring[:, 0], color=col, lw=0.6, ls=":")
-        a.text(ring[45, 1] + 2, ring[45, 0] + 2, "{" + name + "}", color=col, fontsize=5)
+        a.text(ring[45, 1] + 2, ring[45, 0] + 2, "{" + name + "}", color=col, fontsize=6)
     p = rings["peaks"]
     a.scatter(p[:, 1], p[:, 0], s=16, facecolors="none", edgecolors="white", linewidths=0.5)
     c = figdata["pattern_centre"]
@@ -1122,7 +1122,7 @@ def figure(acom: dict, mis: dict, figdata: dict, rings: dict, *, band: bool = Fa
         _bar(a, 1.0, "1 µm", "white")
         k = a.inset_axes([0.74, 0.71, 0.19, 0.23])  # inside the panel, so the 111 and 101 labels are not cut
         k.patch.set_alpha(0.0)
-        style.ipf_key(k, fontsize=4.5)
+        style.ipf_key(k, fontsize=6)
     band_txt = f"this run: rows {fr}-{lr - 1} (CPU subset; rows stretched)"
     axes["c"] = (a, band_txt if band else None)
 
@@ -1135,7 +1135,7 @@ def figure(acom: dict, mis: dict, figdata: dict, rings: dict, *, band: bool = Fa
         _bar(a, 1.0, "1 µm", "white")
     cax = a.inset_axes([1.02, 0.0, 0.015 if band else 0.03, 1.0])
     cb = fig.colorbar(im, cax=cax, extend="both")
-    cb.set_label("rotation about beam (°)", fontsize=5)
+    cb.set_label("rotation about beam (°)", fontsize=6)
     cb.ax.tick_params(labelsize=5)
     axes["d"] = (a, band_txt if band else None)
 
