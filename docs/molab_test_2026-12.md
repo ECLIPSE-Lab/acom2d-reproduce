@@ -83,7 +83,7 @@ This run does not show four things that the preprint-day run must show:
 2. The PEP 723 inline dependencies were not resolved. The wheels were
    installed by hand (see Install).
 3. The versions in the tables come from the driver (`run_nb.py`), not from
-   the header cell of the notebook. The header cell ran, but its output was
+   the header cell of the notebook. Whether the header cell ran was not checked; its output was
    not recorded.
 4. The run did not start from a fresh session. The session was set up before
    the first notebook, and all runs shared its venv, Warp cache and Hugging
@@ -145,7 +145,8 @@ runs of Tasks 7-9 (Fig. 4 38.5 min, Fig. 5 3.9 min, Fig. 6 1.7 min, Fig. 7
   A run on a 48 GB GPU was not part of this test. Fig. 4 needs 46-47 GiB
   peak RSS on the GPU path and 56.5 GiB on the CPU path (code of d3aae9d);
   the machine's `used` memory (`free -m`) peaked higher, at 59.7 GiB (GPU
-  path) and 69.4 GiB (CPU path). molab gives 160 GiB to a GPU session.
+  path) and 69.4 GiB (CPU path). The molab GPU session had 160 GiB (observed in this
+  session).
 - **Log message.** Figs. 5 and 6 print "sigma_q = 0.01558 exceeds half the
   smallest shell gap ... clamped to 0.01374". This is a warning of
   scatterem 0.6.0, not an error; the check rows are ok.
@@ -212,8 +213,10 @@ users. Python 3.12.10, torch 2.15.0+cu132, scatterem 0.6.0.
 The check rows are the same as those of proxy 1, except
 `crop/rep-median/scatterem_coarse_z0p25`: 0.04610 against 0.04492 (want
 0.04037, tolerance 0.02 for the CPU subset). Proxy 1, with the old code,
-also differs from the reference value (0.04492), so the difference does not
-come from the fix. The CPU tolerance stays 0.02.
+also differs from the reference value (0.04492). The cause of the difference
+between the proxies is not tested: the code, the thread count (20 against 4)
+and the machine load all changed between proxy 1 and proxy 2. The CPU
+tolerance stays 0.02.
 
 ## Fig. 4 GPU re-run with the fixed code (local workstation)
 
