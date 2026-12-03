@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "acom2d-repro"
-version = "0.1.0"
+version = "1.0.0"
 description = "Helpers to reproduce the figures of the harmonic ACOM paper in molab notebooks"
 readme = "README.md"
 license = {text = "Apache-2.0"}
@@ -13,7 +13,9 @@ dependencies = ["huggingface_hub", "numpy"]
 
 [project.optional-dependencies]
 torch = ["torch"]
-test = ["pytest"]
+# scatterem 0.6.0 brings torch, SciPy, h5py, hdf5plugin and matplotlib.
+notebooks = ["scatterem==0.6.0", "marimo"]
+test = ["pytest", "scatterem==0.6.0"]
 
 [tool.setuptools]
 packages = ["acom2d_repro"]

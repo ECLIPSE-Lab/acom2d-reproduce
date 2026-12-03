@@ -2,9 +2,9 @@
 
 This record gives the result of the private test of the four notebooks on
 molab (marimo's hosted notebooks), run on 2026-12-02. Every check row of every
-GPU-session run is ok. Step 3 (a CPU-only molab session) was dropped by the
-owner; the notebooks are tested on GPU only.
-The molab runs needed no fix. After them, fix round 1 cut the host memory of
+GPU-session run is ok. Step 3 (a CPU-only molab session) was not run; the
+notebooks are tested on GPU only.
+The molab runs needed no fix. After them, a later commit cut the host memory of
 the Fig. 4 CPU path (see "Fig. 4 CPU path: memory fix"); the molab runs used
 the code before that fix (commit d3aae9d). A local GPU run of Fig. 4 with the
 fixed code is ok too (see "Fig. 4 GPU re-run with the fixed code").
@@ -13,7 +13,7 @@ fixed code is ok too (see "Fig. 4 GPU re-run with the fixed code").
 
 | item | value |
 |---|---|
-| service | molab GPU session, driven from a workstation with the marimo-pair skill |
+| service | molab GPU session, driven from a workstation |
 | GPU | NVIDIA RTX PRO 6000 Blackwell Server Edition, 95 GiB, sm_120, driver CUDA 13.2 |
 | host | 20 cores, 160 GiB RAM, gVisor kernel |
 | Python | 3.13.11 |
@@ -78,8 +78,8 @@ paths of Figs. 5 and 6 read the same scan rows (0-63), so both read the same
 This run does not show four things that the preprint-day run must show:
 
 1. The notebooks were not opened from GitHub on molab. Their text was
-   uploaded through the kernel and run by the driver (ruling: do not open
-   the private repository from molab).
+   uploaded through the kernel and run by the driver, because the
+   repository was private at the time of the test.
 2. The PEP 723 inline dependencies were not resolved. The wheels were
    installed by hand (see Install).
 3. The versions in the tables come from the driver (`run_nb.py`), not from
@@ -109,7 +109,7 @@ molab resolve the inline dependencies.
 
 "All ok" means that no row has a status other than `ok`, `ok (...)`,
 `loaded, not re-run` or `not a check`. The wall times agree with the local
-runs of Tasks 7-9 (Fig. 4 38.5 min, Fig. 5 3.9 min, Fig. 6 1.7 min, Fig. 7
+development runs (Fig. 4 38.5 min, Fig. 5 3.9 min, Fig. 6 1.7 min, Fig. 7
 2.4-2.6 min on an RTX PRO 5000 Blackwell).
 
 ## Observations
@@ -120,7 +120,7 @@ runs of Tasks 7-9 (Fig. 4 38.5 min, Fig. 5 3.9 min, Fig. 6 1.7 min, Fig. 7
   driver made this comparison, not the notebook. Fig. 5 raw: 25,600
   patterns, same peak count for 99.996 % (one pattern has one peak fewer,
   194,381 against 194,382), largest offset difference 0.0016 px. The local
-  run of Task 8 gave 100 %. The notebook wants at least 99 %. Fig. 6 raw:
+  development run gave 100 %. The notebook wants at least 99 %. Fig. 6 raw:
   half A 99.992 % (two patterns differ), half B 100 %, largest offset
   difference 0.0003 px.
 - **Fig. 7 `cmp/n-positions`.** molab gives 1,002,139, the same value as the
@@ -153,7 +153,8 @@ runs of Tasks 7-9 (Fig. 4 38.5 min, Fig. 5 3.9 min, Fig. 6 1.7 min, Fig. 7
 
 ## Step 3: CPU-only session (dropped)
 
-Step 3 (CPU-only molab session) was dropped by the owner on 2026-12-02; the notebooks are tested on GPU only.
+Step 3 (CPU-only molab session) was not run (decision of 2026-12-02); the
+notebooks are tested on GPU only.
 
 ## CPU path: local proxy results
 

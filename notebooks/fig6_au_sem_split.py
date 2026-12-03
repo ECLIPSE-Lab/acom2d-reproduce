@@ -63,8 +63,7 @@ def _(mo):
     Without a GPU, the notebook runs a band of 80 scan rows (`cpu_rows`,
     7-11 min on 20 cores) with the settings that the GPU search selects;
     the check table compares the inner rows of the band with the deposited
-    orientations. The CPU fallback is not tested on molab; Fig. 4 on the CPU needs about
-    14 GB RAM (measured locally on 4 cores).
+    orientations. The CPU fallback is not tested on molab.
     """)
     return
 
@@ -248,7 +247,7 @@ def _(au_sem, band, calibration, is_gpu, mo, raw_check, raw_rows, split):
     _head += " All rows are ok." if not _bad else f" **Rows not ok ({len(_bad)}):** " + \
         ", ".join(_bad)
     mo.md("### Check of the numbers\n\n" + _head + "\n\n"
-          "`got`: this run. `0.6.0`: the scatterem 0.6.0 re-run of the paper repository. "
+          "`got`: this run. `0.6.0`: the scatterem 0.6.0 re-run of the paper's step scripts (deposited). "
           "`paper`: the value printed in section 3.5 or Table S5 (`-`: not printed). "
           "`ok (from deposited peaks)`: the value counts only the deposited split peaks.\n\n"
           + _md)

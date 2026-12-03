@@ -55,8 +55,7 @@ def _(mo):
     notebook runs a band of 12 scan rows (`cpu_rows`, about 12,000 patterns,
     10 min on 20 cores) with the deposited plan parameters. The check table
     then compares the band with the deposited orientations of the same
-    patterns. The CPU fallback is not tested on molab; Fig. 4 on the CPU needs about
-    14 GB RAM (measured locally on 4 cores).
+    patterns. The CPU fallback is not tested on molab.
 
     **Downloads.** About 530 MB by default (peak list, deposited
     calibration for the check, deposited orientations, figure data, and the
@@ -122,9 +121,9 @@ def _(nialcrmo):
 def _(mo, nialcrmo):
     _s = nialcrmo.DETECT_SETTINGS
     mo.md(f"""
-    **Settings of the paper run.** The paper run (`experiments/repin_060/run.sh
-    nial`) set these values with environment variables; the module constants
-    hold the same values.
+    **Settings of the paper run.** The run script of the paper (`run.sh`,
+    available from the authors on request) set these values with environment
+    variables; the module constants hold the same values.
 
     | run.sh | value | here |
     |---|---|---|
@@ -304,7 +303,7 @@ def _(acom, calibration, cmp, is_gpu, mis, mo, nialcrmo, peaks, recalibrate, run
     _head += " All rows are ok." if not _bad else f" **Rows not ok ({len(_bad)}):** " + \
         ", ".join(_bad)
     mo.md("### Check of the numbers\n\n" + _head + "\n\n"
-          "`got`: this run. `0.6.0`: the scatterem 0.6.0 re-run of the paper repository. "
+          "`got`: this run. `0.6.0`: the scatterem 0.6.0 re-run of the paper's step scripts (deposited). "
           "`paper`: the value printed in section 3.6, Section S7.4 or Tables S3 and S4 "
           "(`-`: not printed). `ok (from deposited peaks)`: the value counts only the peak "
           "lists, which this run did not detect. `ok (against deposited untilted map)`: this "

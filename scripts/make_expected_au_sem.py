@@ -1,20 +1,25 @@
 """Write acom2d_repro/expected/au_sem.json from the scatterem 0.6.0 re-run.
 
-    python scripts/make_expected_au_sem.py [WORK_ROOT]
+    python scripts/make_expected_au_sem.py WORK_ROOT
 
 The values come at full precision from the step outputs of the 0.6.0 re-run
-of the paper repository (``experiments/repin_060/run.sh au``, Task 4):
+of the paper's step scripts (the Au run of the authors):
 ``WORK_ROOT/figures/1358/{explained_summary,explained_summary_pp,
 harm_numbers,paper_numbers}.json`` and ``WORK_ROOT/figures/1358/split_eval.json``
-(default WORK_ROOT ``/mnt/data/raw/au_gemini_tpx3_060``). These summary files
+(WORK_ROOT is the work folder of that run). These summary files
 are not in the deposit. The calibration, the plan search and the peak
 summary come from the deposit (HF tag v1.0, same bytes as the work root).
 Beam directions after the joint refinement are computed here from the
 deposited 0.6.0 orientations (``fig_au_gemini.py --pp`` did not run on 0.6.0).
 
 The paper values are the printed values of section 3.5 of
-``typst/paper.typ`` and of Table S5 of ``typst/supplement.typ`` (paper commit
-896776c). ``-``: the paper does not print the value (record only).
+``typst/paper.typ`` and of Table S5 of ``typst/supplement.typ``. ``-``: the
+paper does not print the value (record only).
+
+The committed JSON is the reference. On 2026-12-02 the paper was re-pinned to
+scatterem 0.6.0, and the paper values and notes of the JSON were edited by
+hand; this script does not hold those edits. The step outputs that it reads
+come from the authors' re-run and are available from the authors on request.
 """
 from __future__ import annotations
 
@@ -26,7 +31,9 @@ from pathlib import Path
 from acom2d_repro import au_sem, fetch
 
 OUT = Path(__file__).resolve().parents[1] / "acom2d_repro" / "expected" / "au_sem.json"
-WORK = Path(sys.argv[1] if len(sys.argv) > 1 else "/mnt/data/raw/au_gemini_tpx3_060")
+if len(sys.argv) != 2:
+    raise SystemExit("usage: python scripts/make_expected_au_sem.py WORK_ROOT")
+WORK = Path(sys.argv[1])
 
 EXACT = "counts on the deposited peaks: deterministic"
 HALF = ("half the last printed digit; the 0.6.0 GPU re-run repeated every value of the "
@@ -164,7 +171,7 @@ def main() -> None:
     out = {
         "figure": "Figs. 5 and 6 (Au in the SEM), section 3.5 and Table S5",
         "scatterem": "0.6.0",
-        "value_source": f"0.6.0 re-run of the paper repository (experiments/repin_060, {WORK}); "
+        "value_source": "0.6.0 re-run of the paper's step scripts by the authors; "
                         "calibration, plan search and peak summary from the deposit "
                         "(HF philipp-pelz/acom2d-paper v1.0, au_sem/peaks, au_sem/reference)",
         "paper_source": "typst/paper.typ section 3.5 and typst/supplement.typ Table S5 "

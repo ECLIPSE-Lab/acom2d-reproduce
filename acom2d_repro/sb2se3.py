@@ -1,8 +1,9 @@
 """Fig. 4 of the paper: harmonic ACOM of a bent Sb2Se3 film (section 3.4).
 
 This module holds the Sb2Se3 pipeline of the paper in a few functions. It
-uses only scatterem 0.6.0 and NumPy. The source scripts are in the paper
-repository, ``experiments/sb2se3_acom/``:
+uses only scatterem 0.6.0 and NumPy. The step scripts of the paper are not
+public; they are available from the authors on request. The functions follow
+these scripts:
 
 - ``step1_detect_peaks.py``: :func:`detect_from_raw`
 - ``step2_calibrate.py``: :func:`calibrate`
@@ -15,6 +16,9 @@ repository, ``experiments/sb2se3_acom/``:
 - ``step8_bending.py``: :func:`bending`
 - ``sb2se3_numbers.py``: :func:`numbers`
 - ``fig_sb2se3.py``: :func:`figure`
+
+The py4DSTEM and pyxem runs (steps 4 and 5) are in ``comparison/`` of this
+repository. This module loads their deposited outputs.
 
 All parameters are module constants with the values of the paper. The
 structure (Pnma, ICSD 30973) is built from its cell and atom positions in

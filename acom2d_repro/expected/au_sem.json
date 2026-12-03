@@ -1,8 +1,8 @@
 {
  "figure": "Figs. 5 and 6 (Au in the SEM), section 3.5 and Table S5",
  "scatterem": "0.6.0",
- "value_source": "0.6.0 re-run of the paper repository (experiments/repin_060, /mnt/data/raw/au_gemini_tpx3_060); calibration, plan search and peak summary from the deposit (HF philipp-pelz/acom2d-paper v1.0, au_sem/peaks, au_sem/reference)",
- "paper_source": "typst/paper.typ section 3.5 and typst/supplement.typ Table S5 (printed values; '-' = not printed)",
+ "value_source": "0.6.0 re-run of the paper's step scripts by the authors; calibration, plan search and peak summary from the deposit (HF philipp-pelz/acom2d-paper v1.0, au_sem/peaks, au_sem/reference)",
+ "paper_source": "typst/paper.typ section 3.5 and typst/supplement.typ Table S5 (paper commit ae711de; printed values; '-' = not printed)",
  "note": "a row with 'note' has a 0.6.0 value that differs from the printed paper value; the note gives the cause. No Au row differs.",
  "units": "fractions in percent (split/random-frac: a fraction), dk in 1/A per px, held-out peaks per pattern",
  "inputs": {

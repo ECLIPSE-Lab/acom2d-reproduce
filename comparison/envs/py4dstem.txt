@@ -1,0 +1,9 @@
+# Python 3.10 with CUDA 12 (the paper runs used NVIDIA A100 GPUs). Install: uv pip install -r py4dstem.txt
+py4dstem==0.14.18
+emdfile==0.0.16
+numpy==1.26.4
+scipy==1.15.3
+cupy-cuda12x==13.4.1
+h5py==3.14.0
+matplotlib==3.10.3
+pymatgen==2025.6.14  # required: Crystal.pointgroup is only set when pymatgen is importable

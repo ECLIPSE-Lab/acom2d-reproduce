@@ -38,7 +38,7 @@ def _(mo):
        3 µm crop, and compare the two scans (repeatability).
     5. Segment the grains and measure their bending.
 
-    **Run times** (RTX PRO 5000 Blackwell, 48 GB): about 35 min on a GPU
+    **Run times** (RTX PRO 5000 Blackwell, 48 GB): about 40 min on a GPU
     with the defaults. The two refinements are off by default:
     `run_single_refinement` (Eq. (7), about 50 min per scan) and
     `run_joint_refinement` (Eq. (8), about 1.6 h per scan). When they are
@@ -46,8 +46,7 @@ def _(mo):
     table marks those rows `loaded, not re-run`. Without a GPU, the notebook
     runs a block of rows of the crop only (about 15 min on 4 cores, 14 GB
     RAM), and the check table compares only what that block can give.
-    The CPU fallback is not tested on molab; Fig. 4 on the CPU needs about
-    14 GB RAM (measured locally on 4 cores).
+    The CPU fallback is not tested on molab.
 
     py4DSTEM and pyxem do not run here. The notebook loads their deposited
     orientations and scores them with the same yardstick as scatterem.

@@ -62,8 +62,7 @@ def _(mo):
     band of 20 scan rows (`cpu_rows`, 2-4 min on 20 cores); it uses the
     deposited plan parameters (the search takes 8.5 min on a CPU) and the
     deposited joint refinement, and the check table compares only what the
-    band can give. The CPU fallback is not tested on molab; Fig. 4 on the CPU needs about
-    14 GB RAM (measured locally on 4 cores).
+    band can give. The CPU fallback is not tested on molab.
     """)
     return
 
@@ -282,7 +281,7 @@ def _(acom, au_sem, calibration, expl, harm, is_gpu, joint, joint_ran, mo, peaks
         ", ".join(_bad)
     _ = calibration
     mo.md("### Check of the numbers\n\n" + _head + "\n\n"
-          "`got`: this run. `0.6.0`: the scatterem 0.6.0 re-run of the paper repository. "
+          "`got`: this run. `0.6.0`: the scatterem 0.6.0 re-run of the paper's step scripts (deposited). "
           "`paper`: the value printed in section 3.5 or Table S5 (`-`: not printed). "
           "`ok (from deposited peaks)`: the value counts only the peak lists, which this "
           "run did not detect. `loaded, not re-run`: the joint refinement is off.\n\n" + _md)

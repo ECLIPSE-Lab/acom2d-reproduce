@@ -5,7 +5,12 @@
 The values come at full precision from the deposited JSON files of the
 scatterem 0.6.0 re-run (sb2se3/reference/crop_stats.json, bending.json and
 sb2se3/peaks/ef_calibration.json, HF tag v1.0). The paper values are the
-printed values of typst/generated/sb2se3.typ (paper commit 896776c).
+printed values of typst/generated/sb2se3.typ.
+
+The committed JSON is the reference. On 2026-12-02 the paper was re-pinned to
+scatterem 0.6.0, and the paper values and notes of the JSON were edited by
+hand; this script does not hold those edits. The step outputs that it reads
+come from the authors' re-run and are available from the authors on request.
 """
 from __future__ import annotations
 
@@ -64,15 +69,15 @@ SPEC = {
 }
 
 # Rows whose 0.6.0 value, printed as in the paper, differs from the paper.
-# Causes from experiments/repin_060/REPORT.md of the paper repository (Task 4).
+# Causes from the authors' re-run report.
 _STALE = ("The paper's crop_stats.json (step 24, 2026-11-30) read the joint-refinement "
-          "result of the older e0ae51cc8 run (lr 5e-3, 200 steps), not the 5074d33a5 run "
+          "result of an older run (lr 5e-3, 200 steps), not the paper run "
           "that the whole-scan numbers use.")
 NOTES = {
-    "crop/rep-median/scatterem_pp": _STALE + " On the paper's own 5074d33a5 result, step 24 "
+    "crop/rep-median/scatterem_pp": _STALE + " On the paper run's own result, step 24 "
     "gives 0.87 deg; 0.6.0 gives 0.88 deg (last digit, GPU summation order of the joint "
     "refinement). The claim keeps its direction (refined: 0.10 deg).",
-    "crop/expl/scatterem_pp/ef": _STALE + " On the paper's own 5074d33a5 result, step 24 "
+    "crop/expl/scatterem_pp/ef": _STALE + " On the paper run's own result, step 24 "
     "gives 57.5 %, the same as 0.6.0. The claim keeps its direction (refined: 66.5 %).",
 }
 

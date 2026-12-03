@@ -4,8 +4,7 @@
 
 Every value comes from the deposit (HF philipp-pelz/acom2d-paper, tag v1.0,
 ``nialcrmo/peaks`` and ``nialcrmo/reference``): the files of the 0.6.0
-re-run of the paper repository (``experiments/repin_060/run.sh nial``, Task
-4). The script reads the JSON summaries of steps 3-6 and step 8 as they are;
+re-run of the paper's step scripts (the NiAl run of the authors). The script reads the JSON summaries of steps 3-6 and step 8 as they are;
 only the share of positions more than 10 deg from the mean is counted from
 the deposited step-6 map (``sum_misorientation.npz``), as ``compare.py`` of
 the re-run does. It does not use the notebook code
@@ -14,10 +13,14 @@ code against these values.
 
 The paper values are the printed values of section 3.6 of
 ``typst/paper.typ``, of Supplementary Section S7.4 and of Tables S3 and S4
-of ``typst/supplement.typ`` (paper commit 3c5a89d). ``-``: the paper does
-not print the value. For two such counts, ``PAPER_RUN`` holds the value of
-the paper run (scatterem 5074d33a5), from the source comments of the paper
-and ``experiments/repin_060/REPORT.md``.
+of ``typst/supplement.typ``. ``-``: the paper does not print the value. For
+two such counts, ``PAPER_RUN`` holds the value of the paper run (an earlier
+development commit of scatterem), from the authors' re-run report.
+
+The committed JSON is the reference. On 2026-12-02 the paper was re-pinned to
+scatterem 0.6.0, and the paper values and notes of the JSON were edited by
+hand; this script does not hold those edits. The step outputs that it reads
+come from the authors' re-run and are available from the authors on request.
 
 The script stops if a row differs from its paper value (or paper-run value)
 and has no note, or has a note and does not differ.
@@ -38,7 +41,7 @@ EXACT = "count of the deposited peak list: deterministic"
 CAL = ("half the last printed digit; the ring calibration is CPU NumPy/SciPy, and the "
        "notebook code gives the deposited q bit for bit")
 HALF = ("half the last printed digit; on the same GPU type the notebook repeats the "
-        "deposited 0.6.0 orientations bit for bit, and the paper run (5074d33a5) and the "
+        "deposited 0.6.0 orientations bit for bit, and the paper run and the "
         "0.6.0 run differ by at most 3e-5 relative in these values")
 PICK = "a choice on a grid: exact"
 SETTING = "a setting of the run, not a result"
@@ -81,19 +84,19 @@ SPEC = {
     "cmp/offset": ("0.03", "cmp", 0.005, HALF, MAIN),
     "cmp/n-positions": ("-", "cmp", 10, COUNT, "-"),
 }
-# Values the paper does not print, from the paper run (scatterem 5074d33a5):
-# experiments/repin_060/REPORT.md and the source comment of section 3.6.
+# Values the paper does not print, from the paper run (an earlier development
+# commit of scatterem): the authors' re-run report and section 3.6.
 PAPER_RUN = {"peaks/n": "12,528,694", "cmp/n-positions": "1,002,137"}
 NOTES = {  # rows whose 0.6.0 value differs from the paper value (or paper-run value)
     "cal/ring-max": (
         "The main text says the rings sit 'within 1 %' at 90 % of the positions. The largest "
-        "p5-p95 error is 1.01 % ({211}), the same in the paper run (5074d33a5) and in 0.6.0; "
+        "p5-p95 error is 1.01 % ({211}), the same in the paper run and in 0.6.0; "
         "Supplementary Section S7.4 prints 1.0 %. A rounding question for the text; the "
-        "owner decision is pending."),
+        "decision on the wording is pending."),
     "peaks/n": (
-        "Not printed. The paper-run peak list (5074d33a5) holds 12,528,694 peaks; the 0.6.0 "
+        "Not printed. The paper-run peak list holds 12,528,694 peaks; the 0.6.0 "
         "detection finds 12,528,705 (149 of 1,007,012 patterns differ by one peak; "
-        "experiments/repin_060/REPORT.md). The notebooks use the deposited 0.6.0 list."),
+        "the authors' re-run report). The notebooks use the deposited 0.6.0 list."),
     "cmp/n-positions": (
         "Not printed (a source comment in section 3.6 gives 1,002,137 for the paper run). "
         "0.6.0: 1,002,139, a result of the other peak lists (see peaks/n)."),
@@ -164,7 +167,7 @@ def main() -> None:
                         "nialcrmo/reference/sum_acom_log.json, sum_summary.json, "
                         "sum_misorientation.npz, t0_summary.json, sum_vs_untilted.json)",
         "paper_source": "typst/paper.typ section 3.6, typst/supplement.typ Section S7.4 and "
-                        "Tables S3, S4 (paper commit 3c5a89d; printed values; '-' = not printed)",
+                        "Tables S3, S4 (paper commit ae711de; printed values; '-' = not printed)",
         "note": "a row with 'note' has a 0.6.0 value that differs from the printed paper "
                 "value, or (not printed) from the paper run; the note gives the cause",
         "units": "fractions and ring errors in percent, angles in degrees, R0 in detector "

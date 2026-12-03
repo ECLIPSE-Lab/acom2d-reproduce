@@ -1,8 +1,9 @@
 """Figs. 5 and 6 of the paper: a Au film in the SEM at 30 kV (section 3.5).
 
 This module holds the Au pipeline of the paper in a few functions. It uses
-only scatterem 0.6.0, NumPy and huggingface_hub. The source scripts are in
-the paper repository, ``experiments/au_gemini_acom/``:
+only scatterem 0.6.0, NumPy and huggingface_hub. The step scripts of the
+paper are not public; they are available from the authors on request. The
+functions follow these scripts:
 
 - ``step1_detect_peaks.py``: :func:`detect_from_raw` (a block of scan rows)
 - ``step2_calibrate_dk.py``: :func:`calibrate`

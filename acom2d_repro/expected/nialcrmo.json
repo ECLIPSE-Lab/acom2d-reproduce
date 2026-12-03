@@ -2,7 +2,7 @@
  "figure": "Fig. 7 (NiAl-Cr(Mo)), section 3.6, Supplementary Section S7.4, Tables S3, S4",
  "scatterem": "0.6.0",
  "value_source": "deposited 0.6.0 re-run (HF philipp-pelz/acom2d-paper v1.0, nialcrmo/peaks/sum_peaks.json, sum_calibration.json, nialcrmo/reference/sum_acom_log.json, sum_summary.json, sum_misorientation.npz, t0_summary.json, sum_vs_untilted.json)",
- "paper_source": "typst/paper.typ section 3.6, typst/supplement.typ Section S7.4 and Tables S3, S4 (paper commit 3c5a89d; printed values; '-' = not printed)",
+ "paper_source": "typst/paper.typ section 3.6, typst/supplement.typ Section S7.4 and Tables S3, S4 (paper commit ae711de; printed values; '-' = not printed)",
  "note": "a row with 'note' has a 0.6.0 value that differs from the printed paper value, or (not printed) from the paper run; the note gives the cause",
  "units": "fractions and ring errors in percent, angles in degrees, R0 in detector pixels, plan parameters in 1/A (omega has no unit)",
  "inputs": {
@@ -22,7 +22,7 @@
    "tol": 0,
    "reason": "count of the deposited peak list: deterministic",
    "paper_run": "12,528,694",
-   "note": "Not printed. The paper-run peak list (5074d33a5) holds 12,528,694 peaks; the 0.6.0 detection finds 12,528,705 (149 of 1,007,012 patterns differ by one peak; experiments/repin_060/REPORT.md). The notebooks use the deposited 0.6.0 list."
+   "note": "Not printed. The paper-run peak list holds 12,528,694 peaks; the 0.6.0 detection finds 12,528,705 (149 of 1,007,012 patterns differ by one peak). The notebooks use the deposited 0.6.0 list."
   },
   "peaks/median": {
    "value": 12.0,
@@ -55,7 +55,7 @@
    "input": "cal",
    "tol": 0.005,
    "reason": "half the last printed digit; the ring calibration is CPU NumPy/SciPy, and the notebook code gives the deposited q bit for bit",
-   "note": "The main text says the rings sit 'within about 1 %' at 90 % of the positions (owner decision 2026-12-02; before: 'within 1 %'). The largest p5-p95 error is 1.01 % ({211}), the same in the paper run (5074d33a5) and in 0.6.0; Supplementary Section S7.4 prints 1.0 %."
+   "note": "The main text says the rings sit 'within about 1 %' at 90 % of the positions (changed on 2026-12-02; before: 'within 1 %'). The largest p5-p95 error is 1.01 % ({211}), the same in the paper run and in 0.6.0; Supplementary Section S7.4 prints 1.0 %."
   },
   "cal/ring/110": {
    "value": 0.38808242191136766,
@@ -151,7 +151,7 @@
    "printed_in": "-",
    "input": "run",
    "tol": 0.05,
-   "reason": "half the last printed digit; on the same GPU type the notebook repeats the deposited 0.6.0 orientations bit for bit, and the paper run (5074d33a5) and the 0.6.0 run differ by at most 3e-5 relative in these values"
+   "reason": "half the last printed digit; on the same GPU type the notebook repeats the deposited 0.6.0 orientations bit for bit, and the paper run and the 0.6.0 run differ by at most 3e-5 relative in these values"
   },
   "acom/n-zones": {
    "value": 778.0,
@@ -167,7 +167,7 @@
    "printed_in": "section 3.6",
    "input": "run",
    "tol": 0.05,
-   "reason": "half the last printed digit; on the same GPU type the notebook repeats the deposited 0.6.0 orientations bit for bit, and the paper run (5074d33a5) and the 0.6.0 run differ by at most 3e-5 relative in these values"
+   "reason": "half the last printed digit; on the same GPU type the notebook repeats the deposited 0.6.0 orientations bit for bit, and the paper run and the 0.6.0 run differ by at most 3e-5 relative in these values"
   },
   "mis/noise-z": {
    "value": 0.11780435520523422,
@@ -175,7 +175,7 @@
    "printed_in": "section 3.6",
    "input": "run",
    "tol": 0.005,
-   "reason": "half the last printed digit; on the same GPU type the notebook repeats the deposited 0.6.0 orientations bit for bit, and the paper run (5074d33a5) and the 0.6.0 run differ by at most 3e-5 relative in these values"
+   "reason": "half the last printed digit; on the same GPU type the notebook repeats the deposited 0.6.0 orientations bit for bit, and the paper run and the 0.6.0 run differ by at most 3e-5 relative in these values"
   },
   "mis/tilt-median": {
    "value": 4.421389782326919,
@@ -183,7 +183,7 @@
    "printed_in": "section 3.6",
    "input": "run",
    "tol": 0.5,
-   "reason": "half the last printed digit; on the same GPU type the notebook repeats the deposited 0.6.0 orientations bit for bit, and the paper run (5074d33a5) and the 0.6.0 run differ by at most 3e-5 relative in these values"
+   "reason": "half the last printed digit; on the same GPU type the notebook repeats the deposited 0.6.0 orientations bit for bit, and the paper run and the 0.6.0 run differ by at most 3e-5 relative in these values"
   },
   "mis/omega-z-p1": {
    "value": -7.080395095871865,
@@ -191,7 +191,7 @@
    "printed_in": "-",
    "input": "run",
    "tol": 0.05,
-   "reason": "half the last printed digit; on the same GPU type the notebook repeats the deposited 0.6.0 orientations bit for bit, and the paper run (5074d33a5) and the 0.6.0 run differ by at most 3e-5 relative in these values"
+   "reason": "half the last printed digit; on the same GPU type the notebook repeats the deposited 0.6.0 orientations bit for bit, and the paper run and the 0.6.0 run differ by at most 3e-5 relative in these values"
   },
   "mis/omega-z-p50": {
    "value": -0.9231094543283238,
@@ -199,7 +199,7 @@
    "printed_in": "-",
    "input": "run",
    "tol": 0.05,
-   "reason": "half the last printed digit; on the same GPU type the notebook repeats the deposited 0.6.0 orientations bit for bit, and the paper run (5074d33a5) and the 0.6.0 run differ by at most 3e-5 relative in these values"
+   "reason": "half the last printed digit; on the same GPU type the notebook repeats the deposited 0.6.0 orientations bit for bit, and the paper run and the 0.6.0 run differ by at most 3e-5 relative in these values"
   },
   "mis/omega-z-p99": {
    "value": 7.861175133122594,
@@ -207,7 +207,7 @@
    "printed_in": "-",
    "input": "run",
    "tol": 0.05,
-   "reason": "half the last printed digit; on the same GPU type the notebook repeats the deposited 0.6.0 orientations bit for bit, and the paper run (5074d33a5) and the 0.6.0 run differ by at most 3e-5 relative in these values"
+   "reason": "half the last printed digit; on the same GPU type the notebook repeats the deposited 0.6.0 orientations bit for bit, and the paper run and the 0.6.0 run differ by at most 3e-5 relative in these values"
   },
   "mis/kam-z-median": {
    "value": 0.12362524401997288,
@@ -215,7 +215,7 @@
    "printed_in": "-",
    "input": "run",
    "tol": 0.005,
-   "reason": "half the last printed digit; on the same GPU type the notebook repeats the deposited 0.6.0 orientations bit for bit, and the paper run (5074d33a5) and the 0.6.0 run differ by at most 3e-5 relative in these values"
+   "reason": "half the last printed digit; on the same GPU type the notebook repeats the deposited 0.6.0 orientations bit for bit, and the paper run and the 0.6.0 run differ by at most 3e-5 relative in these values"
   },
   "t0/noise-z": {
    "value": 0.18609898984665352,
@@ -223,7 +223,7 @@
    "printed_in": "section 3.6",
    "input": "t0",
    "tol": 0.005,
-   "reason": "half the last printed digit; on the same GPU type the notebook repeats the deposited 0.6.0 orientations bit for bit, and the paper run (5074d33a5) and the 0.6.0 run differ by at most 3e-5 relative in these values"
+   "reason": "half the last printed digit; on the same GPU type the notebook repeats the deposited 0.6.0 orientations bit for bit, and the paper run and the 0.6.0 run differ by at most 3e-5 relative in these values"
   },
   "t0/tilt-median": {
    "value": 8.37530782823363,
@@ -231,7 +231,7 @@
    "printed_in": "section 3.6",
    "input": "t0",
    "tol": 0.5,
-   "reason": "half the last printed digit; on the same GPU type the notebook repeats the deposited 0.6.0 orientations bit for bit, and the paper run (5074d33a5) and the 0.6.0 run differ by at most 3e-5 relative in these values"
+   "reason": "half the last printed digit; on the same GPU type the notebook repeats the deposited 0.6.0 orientations bit for bit, and the paper run and the 0.6.0 run differ by at most 3e-5 relative in these values"
   },
   "t0/kam-z-median": {
    "value": 0.19780884300644824,
@@ -239,7 +239,7 @@
    "printed_in": "-",
    "input": "t0",
    "tol": 0.005,
-   "reason": "half the last printed digit; on the same GPU type the notebook repeats the deposited 0.6.0 orientations bit for bit, and the paper run (5074d33a5) and the 0.6.0 run differ by at most 3e-5 relative in these values"
+   "reason": "half the last printed digit; on the same GPU type the notebook repeats the deposited 0.6.0 orientations bit for bit, and the paper run and the 0.6.0 run differ by at most 3e-5 relative in these values"
   },
   "cmp/abs-diff-median": {
    "value": 0.15691518783569336,
@@ -247,7 +247,7 @@
    "printed_in": "section 3.6",
    "input": "cmp",
    "tol": 0.005,
-   "reason": "half the last printed digit; on the same GPU type the notebook repeats the deposited 0.6.0 orientations bit for bit, and the paper run (5074d33a5) and the 0.6.0 run differ by at most 3e-5 relative in these values"
+   "reason": "half the last printed digit; on the same GPU type the notebook repeats the deposited 0.6.0 orientations bit for bit, and the paper run and the 0.6.0 run differ by at most 3e-5 relative in these values"
   },
   "cmp/pearson": {
    "value": 0.997025628878218,
@@ -255,7 +255,7 @@
    "printed_in": "section 3.6",
    "input": "cmp",
    "tol": 0.0005,
-   "reason": "half the last printed digit; on the same GPU type the notebook repeats the deposited 0.6.0 orientations bit for bit, and the paper run (5074d33a5) and the 0.6.0 run differ by at most 3e-5 relative in these values"
+   "reason": "half the last printed digit; on the same GPU type the notebook repeats the deposited 0.6.0 orientations bit for bit, and the paper run and the 0.6.0 run differ by at most 3e-5 relative in these values"
   },
   "cmp/offset": {
    "value": 0.03478813171386719,
@@ -263,7 +263,7 @@
    "printed_in": "section 3.6",
    "input": "cmp",
    "tol": 0.005,
-   "reason": "half the last printed digit; on the same GPU type the notebook repeats the deposited 0.6.0 orientations bit for bit, and the paper run (5074d33a5) and the 0.6.0 run differ by at most 3e-5 relative in these values"
+   "reason": "half the last printed digit; on the same GPU type the notebook repeats the deposited 0.6.0 orientations bit for bit, and the paper run and the 0.6.0 run differ by at most 3e-5 relative in these values"
   },
   "cmp/n-positions": {
    "value": 1002139.0,

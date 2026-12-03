@@ -72,7 +72,7 @@ def test_chunked_plan_equals_one_call_build():
     """The zone-chunked plan build gives the bank of build_orientation_plan bit for bit.
 
     A coarse grid and small chunks keep the test short; the 0.25 deg plan
-    (65,341 zones, chunks of 2,048) was compared once by hand (Task 10).
+    (65,341 zones, chunks of 2,048) was compared once by hand.
     """
     import torch
     from scatterem.reconstruction.crystallography.acom import build_orientation_plan

@@ -1,8 +1,9 @@
 """Fig. 7 of the paper: a crept NiAl-Cr(Mo) composite, MAPED scan (section 3.6).
 
 This module holds the NiAl-Cr(Mo) pipeline of the paper in a few functions.
-It uses only scatterem 0.6.0, NumPy, SciPy and huggingface_hub. The source
-scripts are in the paper repository, ``experiments/nialcrmo_maped/``:
+It uses only scatterem 0.6.0, NumPy, SciPy and huggingface_hub. The step
+scripts of the paper are not public; they are available from the authors on
+request. The functions follow these scripts:
 
 - ``step4_calibrate.py``: :func:`calibrate` (position-dependent ring
   calibration)
@@ -12,10 +13,9 @@ scripts are in the paper repository, ``experiments/nialcrmo_maped/``:
 - ``step7_figdata.py`` and ``fig_nialcrmo.py``: :func:`pattern_rings`,
   :func:`figure`
 
-All parameters are module constants with the values of the paper run
-(``experiments/repin_060/run.sh nial``). That script sets the step settings
-by environment variables (``MAPED_*``); the constants below hold the same
-values.
+All parameters are module constants with the values of the paper run. The
+run script of the paper sets the step settings by environment variables
+(``MAPED_*``); the constants below hold the same values.
 
 The raw detector files are not public. Every run starts from the deposited
 peak lists of step 3 (the five-tilt sum, or the untilted scan alone with the
