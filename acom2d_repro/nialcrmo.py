@@ -1120,7 +1120,7 @@ def figure(acom: dict, mis: dict, figdata: dict, rings: dict, *, band: bool = Fa
     _clean(a)
     if not band:
         _bar(a, 1.0, "1 µm", "white")
-        k = a.inset_axes([0.80, 0.76, 0.19, 0.23])
+        k = a.inset_axes([0.74, 0.71, 0.19, 0.23])  # inside the panel, so the 111 and 101 labels are not cut
         k.patch.set_alpha(0.0)
         style.ipf_key(k, fontsize=4.5)
     band_txt = f"this run: rows {fr}-{lr - 1} (CPU subset; rows stretched)"
