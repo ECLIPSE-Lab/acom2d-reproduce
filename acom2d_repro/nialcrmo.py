@@ -1122,7 +1122,7 @@ def figure(acom: dict, mis: dict, figdata: dict, rings: dict, *, band: bool = Fa
         _bar(a, 1.0, "1 µm", "white")
         k = a.inset_axes([0.74, 0.71, 0.19, 0.23])  # inside the panel, so the 111 and 101 labels are not cut
         k.patch.set_alpha(0.0)
-        style.ipf_key(k, fontsize=6)
+        style.ipf_key(k, fontsize=6, color="white")
     band_txt = f"this run: rows {fr}-{lr - 1} (CPU subset; rows stretched)"
     axes["c"] = (a, band_txt if band else None)
 

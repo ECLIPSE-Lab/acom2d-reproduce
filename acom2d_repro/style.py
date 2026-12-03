@@ -146,7 +146,7 @@ def beam_in_crystal(quats: np.ndarray) -> np.ndarray:
     )
 
 
-def ipf_key(ax, fontsize: float = 5) -> None:
+def ipf_key(ax, fontsize: float = 5, color: str = "black") -> None:
     """Draw the m-3m IPF colour key (stereographic standard triangle)."""
     t = np.linspace(0, 1, 160)
     u, s = np.meshgrid(t, t)
@@ -162,7 +162,8 @@ def ipf_key(ax, fontsize: float = 5) -> None:
         v = np.array(v, float) / np.linalg.norm(v)
         q = v[:2] / (1 + v[2])
         ax.annotate(
-            lab, (q[1], q[0]), textcoords="offset points", xytext=off, fontsize=fontsize
+            lab, (q[1], q[0]), textcoords="offset points", xytext=off, fontsize=fontsize,
+            color=color,
         )
     ax.set_aspect("equal")
     ax.axis("off")
