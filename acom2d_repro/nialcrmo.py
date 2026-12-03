@@ -1008,6 +1008,11 @@ def pattern_rings(peaks: dict, calibration: dict, figdata: dict) -> dict:
     return {"peaks": dep, "rings": rings, "R0": R0}
 
 
+# A: one lamella of each phase, (row, col) in the untilted scan. The Cr(Mo) lamellae are brighter in
+# the virtual ADF than the NiAl matrix (higher mean Z and density); the matcher cannot tell them apart.
+PHASE_LABELS = (("Cr(Mo)", (830, 232)), ("NiAl", (830, 335)))
+PHASE_LABEL_DY = 85  # label text this many scan pixels above the arrow tip
+
 _BOX = {"boxstyle": "round,pad=0.2", "facecolor": "white", "alpha": 0.8, "edgecolor": "none"}
 
 
@@ -1030,7 +1035,8 @@ def figure(acom: dict, mis: dict, figdata: dict, rings: dict, *, band: bool = Fa
            rings_from: str = "this run"):
     """Fig. 7, with the layout of ``fig_nialcrmo.py``.
 
-    A, virtual ADF of the whole scan (deposited), the rows used marked;
+    A, virtual ADF of the whole scan (deposited), the rows used marked, one
+    lamella of each phase labelled;
     B, the mean of 5 x 5 untilted raw frames and the disks of the sum peak
     list at that position (deposited)
     and the local {110}, {211}, {220} rings of the calibration
@@ -1040,6 +1046,7 @@ def figure(acom: dict, mis: dict, figdata: dict, rings: dict, *, band: bool = Fa
     show the band of rows of a subset run.
     """
     import matplotlib.pyplot as plt
+    from matplotlib import patheffects
     from matplotlib.colors import LogNorm
     from scatterem.vis.colors import colormap_for_role
 
@@ -1072,6 +1079,12 @@ def figure(acom: dict, mis: dict, figdata: dict, rings: dict, *, band: bool = Fa
     if not (fr == 0 and lr == ny):
         for y in (fr, lr):
             a.axhline(y * um, color="#ffcc33", lw=0.8, ls="--")
+    for txt, (r, c) in PHASE_LABELS:
+        a.annotate(txt, xy=(c * um, r * um), xytext=(c * um, (r - PHASE_LABEL_DY) * um),
+                   color="white", fontsize=6, ha="center", va="bottom",
+                   path_effects=[patheffects.withStroke(linewidth=1.2, foreground="black")],
+                   arrowprops={"arrowstyle": "-|>", "color": "white", "lw": 0.7, "shrinkA": 0,
+                               "shrinkB": 0, "mutation_scale": 5})
     _clean(a)
     _bar(a, 1.0, "1 µm", "white")
     axes["a"] = (a, "virtual ADF (deposited)")
