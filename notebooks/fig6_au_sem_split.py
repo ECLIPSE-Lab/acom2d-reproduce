@@ -63,7 +63,8 @@ def _(mo):
     Without a GPU, the notebook runs a band of 80 scan rows (`cpu_rows`,
     7-11 min on 20 cores) with the settings that the GPU search selects;
     the check table compares the inner rows of the band with the deposited
-    orientations.
+    orientations. The CPU fallback is not tested on molab; Fig. 4 on the CPU needs about
+    14 GB RAM (measured locally on 4 cores).
     """)
     return
 

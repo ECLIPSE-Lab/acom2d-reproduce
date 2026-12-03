@@ -55,7 +55,8 @@ def _(mo):
     notebook runs a band of 12 scan rows (`cpu_rows`, about 12,000 patterns,
     10 min on 20 cores) with the deposited plan parameters. The check table
     then compares the band with the deposited orientations of the same
-    patterns.
+    patterns. The CPU fallback is not tested on molab; Fig. 4 on the CPU needs about
+    14 GB RAM (measured locally on 4 cores).
 
     **Downloads.** About 530 MB by default (peak list, deposited
     calibration for the check, deposited orientations, figure data, and the

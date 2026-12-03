@@ -46,6 +46,8 @@ def _(mo):
     table marks those rows `loaded, not re-run`. Without a GPU, the notebook
     runs a block of rows of the crop only (about 15 min on 4 cores, 14 GB
     RAM), and the check table compares only what that block can give.
+    The CPU fallback is not tested on molab; Fig. 4 on the CPU needs about
+    14 GB RAM (measured locally on 4 cores).
 
     py4DSTEM and pyxem do not run here. The notebook loads their deposited
     orientations and scores them with the same yardstick as scatterem.

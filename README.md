@@ -16,6 +16,9 @@ harmonic ACOM paper in molab notebooks.
   section 3.6). It runs about 3 min on a GPU. Without a GPU, it runs a band
   of 12 scan rows.
 
+The CPU fallback is not tested on molab. Fig. 4 on the CPU needs about
+14 GB RAM (measured locally on 4 cores).
+
 The Au raw scan is 8.15 GB. The raw switch of Figs. 5 and 6 reads only the
 frames of a block of scan rows, with HTTP range requests.
 

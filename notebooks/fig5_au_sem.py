@@ -62,7 +62,8 @@ def _(mo):
     band of 20 scan rows (`cpu_rows`, 2-4 min on 20 cores); it uses the
     deposited plan parameters (the search takes 8.5 min on a CPU) and the
     deposited joint refinement, and the check table compares only what the
-    band can give.
+    band can give. The CPU fallback is not tested on molab; Fig. 4 on the CPU needs about
+    14 GB RAM (measured locally on 4 cores).
     """)
     return
 

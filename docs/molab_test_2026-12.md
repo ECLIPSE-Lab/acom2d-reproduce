@@ -2,10 +2,12 @@
 
 This record gives the result of the private test of the four notebooks on
 molab (marimo's hosted notebooks), run on 2026-12-02. Every check row of every
-GPU-session run is ok. Step 3 (a CPU-only molab session) is still pending.
+GPU-session run is ok. Step 3 (a CPU-only molab session) was dropped by the
+owner; the notebooks are tested on GPU only.
 The molab runs needed no fix. After them, fix round 1 cut the host memory of
 the Fig. 4 CPU path (see "Fig. 4 CPU path: memory fix"); the molab runs used
-the code before that fix (commit d3aae9d).
+the code before that fix (commit d3aae9d). A local GPU run of Fig. 4 with the
+fixed code is ok too (see "Fig. 4 GPU re-run with the fixed code").
 
 ## Session and software
 
@@ -148,11 +150,14 @@ runs of Tasks 7-9 (Fig. 4 38.5 min, Fig. 5 3.9 min, Fig. 6 1.7 min, Fig. 7
   smallest shell gap ... clamped to 0.01374". This is a warning of
   scatterem 0.6.0, not an error; the check rows are ok.
 
-## Step 3: CPU-only session (pending)
+## Step 3: CPU-only session (dropped)
 
-The CPU-only molab session is not done yet. It needs a second session from
-the owner. The two runs below are proxies. Neither is a result of a molab
-CPU session.
+Step 3 (CPU-only molab session) was dropped by the owner on 2026-12-02; the notebooks are tested on GPU only.
+
+## CPU path: local proxy results
+
+The two runs below are local proxies on GPU machines with the GPU hidden.
+Neither is a result of a molab CPU session.
 
 **Proxy 1, molab GPU session, code of d3aae9d.** The Fig. 4 default notebook
 ran with `CUDA_VISIBLE_DEVICES` empty, so `pick()` selected the CPU. It took
@@ -210,8 +215,31 @@ The check rows are the same as those of proxy 1, except
 also differs from the reference value (0.04492), so the difference does not
 come from the fix. The CPU tolerance stays 0.02.
 
-The molab CPU session must still confirm the time and the memory on its own
-hardware.
+## Fig. 4 GPU re-run with the fixed code (local workstation)
+
+Commit 5ca7902 changed the plan build of the GPU path too (chunked build,
+same bank bit for bit). No molab GPU run used this code. So the Fig. 4
+default path ran once more on the GPU, on the local workstation, not on molab.
+
+| item | value |
+|---|---|
+| machine | local workstation, NVIDIA RTX PRO 5000 Blackwell (48 GB), 20 cores, 219 GB RAM |
+| load before the run | `uptime` 0.62; GPU 2,255 MiB used (display), 0 %, no compute process |
+| code | commit 5ca7902, `acom2d_repro` installed in editable mode |
+| versions | Python 3.12.10, scatterem 0.6.0, torch 2.15.0+cu132, numpy 2.5.5, marimo 0.26.0, warp-lang 1.20.0 |
+| run | `run_nb.py notebooks/fig4_sb2se3.py`, defaults, under `/usr/bin/time -v` |
+| wall time | 38.7 min (match 0.25°: `ef` 17.6 min, `noef` 17.9 min) |
+| peak GPU memory | 27.7 GiB by `nvidia-smi` (includes 2.2 GiB of the display); torch max allocated 24.3 GiB |
+| peak RSS | 14.8 GiB (`/usr/bin/time` 15,524,560 kB) |
+| check table | all ok: 32 rows ok, 3 rows loaded, not re-run |
+
+The peak RSS fell from 46.4 GiB (molab, code of d3aae9d) to 14.8 GiB. The
+torch peak is the same (24.3 GiB). 27 of 35 rows are equal to those of the
+molab Fig. 4 default run. The other 8 differ in the fifth digit or later,
+for example `crop/rep-median/scatterem_coarse_z0p25` 0.057387 (equal to the
+deposit) against 0.057405 on molab. The full table is
+"fig4_default_local_5ca7902" below. Its machine `used` value (78.1 GiB)
+includes the processes of other users on the workstation.
 
 ## Full check tables
 
@@ -647,3 +675,51 @@ scatterem 0.6.0 value; `paper` is the value printed in the paper.
 | crop/prec/scatterem_coarse_z0p25/tilt/p75 | 0.291092 | 0.291092 | 0.02 | ok |
 | subset/slot0-within-0.05deg | 99.75 | 100 | 1 | ok |
 
+### fig4_default_local_5ca7902 (fixed code, local workstation GPU)
+
+- status: finished; wall time 38.7 min
+- GPU: NVIDIA RTX PRO 5000 Blackwell
+- versions: {'python': '3.12.10', 'scatterem': '0.6.0', 'torch': '2.15.0+cu132', 'torch_cuda': '13.2', 'numpy': '2.5.5', 'marimo': '0.26.0', 'warp': '1.20.0'}
+- peak GPU memory (nvidia-smi): 27.7 GiB; torch max allocated 24.3 GiB
+- peak host memory: process max RSS 14.8 GiB; machine 'used' (free -m) 78.1 GiB
+- positions: whole scan (102,400 positions per scan)
+- download: 302728976
+- steps (min): ef: peaks 0.0; ef: calibration 0.5; ef: match 0.25 deg 17.6; noef: peaks 0.0; noef: calibration 0.5; noef: match 0.25 deg 17.9; analysis (both scans) 2.1
+
+| name | got | want | paper | tol | status | input |
+|---|---|---|---|---|---|---|
+| crop/n-positions | 10,000 | 10,000 | 10,000 | 0 | ok | this run |
+| peaks-median/ef | 47 | 47 | 47 | 0 | ok | this run |
+| dk/ef | 0.0169823 | 0.0169823 | 0.016982 | 5e-07 | ok | this run |
+| ell/ef | 0.655085 | 0.655085 | 0.66 | 0.005 | ok | this run |
+| dk-rel-unc/ef | 0.00306641 | 0.00306641 | 0.003 | 0.0005 | ok | this run |
+| shells-n/grid-0.01 | 131 | 131 | 131 | 0 | ok | this run |
+| crop/expl/scatterem_coarse_z0p25/ef | 66.335 | 66.335 | 66.3 | 0.05 | ok | this run |
+| crop/expl/scatterem_coarse_z0p25/noef | 61.8465 | 61.8465 | 61.8 | 0.05 | ok | this run |
+| crop/expl/py4dstem_matched/ef | 59.1505 | 59.1505 | 59.2 | 1e-06 | ok | this run scores the deposited py4DSTEM / pyxem orientations |
+| crop/expl/pyxem/ef | 28.5776 | 28.5776 | 28.6 | 1e-06 | ok | this run scores the deposited py4DSTEM / pyxem orientations |
+| crop/rep-1deg/scatterem_coarse_z0p25 | 95.45 | 95.45 | 95 | 0.5 | ok | this run |
+| crop/rep-median/scatterem_coarse_z0p25 | 0.0573871 | 0.0573871 | 0.06 | 0.005 | ok | this run |
+| crop/rep-1deg/py4dstem_matched | 74.8 | 74.8 | 75 | 1e-06 | ok | this run scores the deposited py4DSTEM / pyxem orientations |
+| crop/rep-median/py4dstem_matched | 0.0571687 | 0.0571687 | 0.06 | 1e-06 | ok | this run scores the deposited py4DSTEM / pyxem orientations |
+| crop/rep-1deg/pyxem | 52.43 | 52.43 | 52 | 1e-06 | ok | this run scores the deposited py4DSTEM / pyxem orientations |
+| crop/prec/scatterem_coarse_z0p25/in_plane/median | 0.0284406 | 0.0284406 | 0.03 | 0.005 | ok | this run |
+| crop/prec/scatterem_coarse_z0p25/in_plane/p75 | 0.0533971 | 0.0533971 | 0.05 | 0.005 | ok | this run |
+| crop/prec/scatterem_coarse_z0p25/tilt/p75 | 0.352874 | 0.352874 | 0.35 | 0.005 | ok | this run |
+| crop/rep-median/scatterem_refined | 0.100029 | 0.100029 | 0.10 | 0.005 | loaded, not re-run | deposited Eq. (7) result, scored by this run |
+| crop/rep-median/scatterem_pp | 0.879466 | 0.879466 | 1.33 | 0.005 | loaded, not re-run | deposited joint (Eq. (8)) result, scored by this run |
+| crop/expl/scatterem_pp/ef | 57.4896 | 57.4896 | 56.4 | 0.05 | loaded, not re-run | deposited joint (Eq. (8)) result, scored by this run |
+| beam-near-a-grains | 42 | 42 | 42 | 1 | ok | this run |
+| bend-grains-total | 44 | 44 | 44 | 1 | ok | this run |
+| bend-n-grains | 44 | 44 | 44 | 1 | ok | this run |
+| bend-frac-in-grains | 76.7383 | 76.7383 | 77 | 0.5 | ok | this run |
+| bend-grod-median | 2.11677 | 2.11677 | 2.1 | 0.05 | ok | this run |
+| bend-grod-p90 | 5.89779 | 5.89779 | 5.9 | 0.05 | ok | this run |
+| bend-conc | 0.739035 | 0.739035 | 0.74 | 0.005 | ok | this run |
+| bend-conc-random | 0.336896 | 0.336896 | 0.34 | 0.005 | ok | this run |
+| bend-elev | 2.17162 | 2.17162 | 2.2 | 0.05 | ok | this run |
+| bend-axis-c-grains | 32 | 32 | 32 | 1 | ok | this run |
+| bend-axis-b-grains | 12 | 12 | 12 | 1 | ok | this run |
+| bend-axis-agree-10 | 93.0233 | 93.0233 | 93 | 0.5 | ok | this run |
+| bend-pairs | 43 | 43 | 43 | 1 | ok | this run |
+| bend-axis-agree-median | 1.43633 | 1.43633 | 1.4 | 0.05 | ok | this run |
