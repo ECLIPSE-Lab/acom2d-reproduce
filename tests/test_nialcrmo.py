@@ -101,7 +101,7 @@ def test_check_marks_rows_by_source():
     assert rows[0]["input"] == nialcrmo.LOADED_INPUT  # input and status agree
     assert "cal/ring-max" not in md
     _, md = nialcrmo.check(got)
-    assert "within 1 %" in md  # the note of cal/ring-max is printed under the table
+    assert "within about 1 %" in md  # the note of cal/ring-max is printed under the table
 
 
 def test_pattern_rings_draws_checked_deposited_disks():

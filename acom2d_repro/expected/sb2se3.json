@@ -2,8 +2,8 @@
  "figure": "Fig. 4 (Sb2Se3), section 3.4 and abstract",
  "scatterem": "0.6.0",
  "value_source": "deposited 0.6.0 re-run (HF philipp-pelz/acom2d-paper v1.0, sb2se3/reference/crop_stats.json, bending.json, sb2se3/peaks/ef_calibration.json, ef_peaks_summary.json)",
- "paper_source": "typst/generated/sb2se3.typ of the paper (printed values)",
- "note": "a row with 'note' has a 0.6.0 value that differs from the printed paper value; the note gives the cause",
+ "paper_source": "typst/generated/sb2se3.typ of the paper (printed values; re-pinned to 0.6.0, paper commit 36f991e)",
+ "note": "a row with 'note' has a 0.6.0 value that differs from the printed paper value; the note gives the cause; 'history' records an earlier printed value",
  "units": "fractions in percent, angles in degrees, dk in 1/A per px",
  "inputs": {
   "run": "computed by the notebook from the peaks",
@@ -147,19 +147,19 @@
   },
   "crop/rep-median/scatterem_pp": {
    "value": 0.8794662952423096,
-   "paper": "1.33",
+   "paper": "0.88",
    "input": "joint",
    "tol": 0.005,
    "reason": "half the last printed digit: GPU float order in the matching moves a few matches",
-   "note": "The paper's crop_stats.json (step 24, 2026-11-30) read the joint-refinement result of the older e0ae51cc8 run (lr 5e-3, 200 steps), not the 5074d33a5 run that the whole-scan numbers use. On the paper's own 5074d33a5 result, step 24 gives 0.87 deg; 0.6.0 gives 0.88 deg (last digit, GPU summation order of the joint refinement). The claim keeps its direction (refined: 0.10 deg)."
+   "history": "Paper re-pinned to scatterem 0.6.0 (owner decision 2026-12-02; paper commit 36f991e). Before the re-pin the paper printed 1.33, from a stale crop_stats.json (step 24, 2026-11-30) that read the older e0ae51cc8 joint-refinement result."
   },
   "crop/expl/scatterem_pp/ef": {
    "value": 57.48963255988227,
-   "paper": "56.4",
+   "paper": "57.5",
    "input": "joint",
    "tol": 0.05,
    "reason": "half the last printed digit: GPU float order in the matching moves a few matches",
-   "note": "The paper's crop_stats.json (step 24, 2026-11-30) read the joint-refinement result of the older e0ae51cc8 run (lr 5e-3, 200 steps), not the 5074d33a5 run that the whole-scan numbers use. On the paper's own 5074d33a5 result, step 24 gives 57.5 %, the same as 0.6.0. The claim keeps its direction (refined: 66.5 %)."
+   "history": "Paper re-pinned to scatterem 0.6.0 (owner decision 2026-12-02; paper commit 36f991e). Before the re-pin the paper printed 56.4, from a stale crop_stats.json (step 24, 2026-11-30) that read the older e0ae51cc8 joint-refinement result."
   },
   "beam-near-a-grains": {
    "value": 42.0,

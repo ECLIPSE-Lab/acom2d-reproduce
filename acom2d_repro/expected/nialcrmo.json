@@ -50,12 +50,12 @@
   },
   "cal/ring-max": {
    "value": 1.0110020412800735,
-   "paper": "within 1",
+   "paper": "within about 1",
    "printed_in": "section 3.6",
    "input": "cal",
    "tol": 0.005,
    "reason": "half the last printed digit; the ring calibration is CPU NumPy/SciPy, and the notebook code gives the deposited q bit for bit",
-   "note": "The main text says the rings sit 'within 1 %' at 90 % of the positions. The largest p5-p95 error is 1.01 % ({211}), the same in the paper run (5074d33a5) and in 0.6.0; Supplementary Section S7.4 prints 1.0 %. A rounding question for the text; the owner decision is pending."
+   "note": "The main text says the rings sit 'within about 1 %' at 90 % of the positions (owner decision 2026-12-02; before: 'within 1 %'). The largest p5-p95 error is 1.01 % ({211}), the same in the paper run (5074d33a5) and in 0.6.0; Supplementary Section S7.4 prints 1.0 %."
   },
   "cal/ring/110": {
    "value": 0.38808242191136766,
