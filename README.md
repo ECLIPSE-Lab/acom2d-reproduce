@@ -5,7 +5,8 @@ This repository reproduces Figs. 4-7 of the article
 > S. You, J. Metz, J. Boehmer, M. Wu, J. Will, J. Vollhüter, S. Neumeier,
 > P.-C. Liao, J. Bachmann, E. Spiecker, P. M. Pelz.
 > *Automated crystal orientation mapping by analytic azimuthal-harmonic
-> correlation of sparse Bragg peak lists.* Preprint (2026).
+> correlation of sparse Bragg peak lists.* arXiv:2612.06060 (2026).
+> [doi:10.48550/arXiv.2612.06060](https://doi.org/10.48550/arXiv.2612.06060)
 
 Each figure has one marimo notebook. molab, the hosted notebook service of
 marimo, opens each notebook from GitHub. The notebooks run the public

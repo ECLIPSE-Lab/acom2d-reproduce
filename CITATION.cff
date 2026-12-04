@@ -46,6 +46,11 @@ preferred-citation:
   type: article
   title: "Automated crystal orientation mapping by analytic azimuthal-harmonic correlation of sparse Bragg peak lists"
   year: 2026
+  journal: "arXiv preprint"
+  doi: "10.48550/arXiv.2612.06060"
+  identifiers:
+    - type: other
+      value: "arXiv:2612.06060"
   notes: "Preprint"
   authors:
     - family-names: "You"
